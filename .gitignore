@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+data/train.jsonl
+data/dev.jsonl
+runs/
+*.onnx
+setup.log
+
+# FVM Version Cache
+.fvm/
+# 打进应用和服务端的模型要进版本库
+!app/assets/model/*.onnx
+.dart_tool/

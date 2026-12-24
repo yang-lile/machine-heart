@@ -1,0 +1,11 @@
+name: intake_core
+description: 录入模型的推理外壳：分词、解码、时间换算、分区。纯 Dart。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

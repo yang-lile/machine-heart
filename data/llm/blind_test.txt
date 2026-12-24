@@ -1,0 +1,300 @@
+明天上午十点跟后端对一下接口字段 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=跟后端对一下接口字段;TIME=明天上午十点;PER=后端 :: -
+那个空指针的bug周四之前得修掉 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=那个空指针的bug周四之前得修掉;TIME=周四 :: -
+review一下阿杰提的PR :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: TITLE=review一下阿杰提的PR;PER=阿杰 :: -
+给测试回个消息说包已经打好了 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=给测试回个消息说包已经打好了;PER=测试 :: -
+晚上九点发版 别忘了 :: add a=actionable s=1 q=0 m=1 p=1 c=电脑 e=30 d=work i=normal :: TITLE=发版;TIME=晚上九点 :: -
+把数据库备份脚本写一下不着急 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=low :: TITLE=把数据库备份脚本写一下 :: -
+下班记得去菜鸟驿站拿键盘 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=10 d=life i=normal :: TITLE=去菜鸟驿站拿键盘;TIME=下班;LOC=菜鸟驿站 :: -
+把订单模块整个重构一遍 这个季度内弄完 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=把订单模块整个重构一遍;TIME=这个季度内 :: -
+运维说今晚给开服务器权限 我等着 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=今晚;PER=运维 :: -
+等产品经理出新版原型 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TITLE=等产品经理出新版原型;PER=产品经理 :: -
+测试环境的账号是test02 密码Qa!2291 :: add a=reference :: :: -
+以后有空想自己写个记账小程序 :: add a=someday :: :: -
+那个登录闪退修好了 :: done :: TITLE=那个登录闪退 :: -
+周五的技术分享不搞了 :: cancel :: TITLE=技术分享;TIME=周五 :: -
+代码评审改到下午四点 :: reschedule :: TITLE=代码评审;TIME=下午四点 :: -
+我今天还有几个bug没清 :: query :: :: -
+收藏一下 https://juejin.cn/post/7412 :: mark a=someday :: :: -
+先把分支合了，然后¦跟阿杰说一声可以提测了 :: multi
+十点站会 ¦十一点和架构师过一下缓存方案 :: multi
+周末想把阳台的灯换了 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: TITLE=把阳台的灯换了;TIME=周末 :: -
+线上报警了 赶紧看下日志 很急 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=high :: TITLE=看下日志 :: -
+upgrade一下本地的node版本 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: TITLE=upgrade一下本地的node版本 :: -
+周三下午两点约了王总在他们公司见面 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=work i=normal :: TIME=周三下午两点;PER=王总;LOC=他们公司 :: -
+给李经理打个电话问下回款 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=给李经理打个电话问下回款;PER=李经理 :: -
+报价单今天必须发给陈总 老板在催 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=high :: TITLE=报价单今天必须发给陈总;TIME=今天;PER=陈总;PER=老板 :: -
+微信上跟赵姐确认下明天几个人来 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=跟赵姐确认下明天几个人来;PER=赵姐 :: -
+月底之前把这个月的拜访记录补齐 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=把这个月的拜访记录补齐;TIME=月底 :: -
+下周二的高铁去苏州见客户 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=120 d=work i=normal :: TITLE=去苏州见客户;TIME=下周二;LOC=苏州;PER=客户 :: -
+oa里把出差申请点一下提交 :: add a=actionable s=1 q=1 m=1 p=0 c=电脑 e=2 d=work i=normal :: TITLE=oa里把出差申请点一下提交 :: -
+周六陪闺女去科技馆 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=120 d=life i=normal :: TITLE=陪闺女去科技馆;TIME=周六;PER=闺女;LOC=科技馆 :: -
+车该保养了 这周开去4S店 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=60 d=life i=normal :: TIME=这周;LOC=4S店 :: -
+把明年的大客户方案整出来 得好好规划一下 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=把明年的大客户方案整出来 :: -
+合同寄过去了 等刘总那边盖章 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=刘总 :: -
+财务说下周三打提成 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=下周三;PER=财务 :: -
+陈总喜欢喝普洱 不抽烟 :: add a=reference :: PER=陈总 :: -
+王总公司的开票税号91320594MA1X7 :: add a=reference :: PER=王总 :: -
+哪天攒够钱换辆SUV :: add a=someday :: :: -
+给陈总的报价发过去了 :: done :: TITLE=报价;PER=陈总 :: -
+跟赵姐的饭局不吃了 :: cancel :: TITLE=饭局;PER=赵姐 :: -
+李经理那个电话会挪到周四上午 :: reschedule :: TITLE=电话会;PER=李经理;TIME=周四上午 :: -
+上次王总说的预算是多少来着 :: query :: PER=王总 :: -
+想看《繁花》 :: mark a=someday :: :: -
+下午去趟银行打流水，顺便¦把车停到地库充电 :: multi
+给客户发节日祝福，还有¦礼品清单发给行政小周 :: multi
+给刘总打个电话催一下盖章 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=给刘总打个电话催一下盖章;PER=刘总 :: -
+下周一例会要讲的ppt我得先做出来 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: :: -
+九点半之前把晨报发群里 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=把晨报发群里;TIME=九点半 :: -
+明早七点半送娃去幼儿园 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=30 d=life i=normal :: TITLE=送娃去幼儿园;TIME=明早七点半;PER=娃;LOC=幼儿园 :: -
+下午四点半接朵朵放学 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=30 d=life i=normal :: TITLE=接朵朵放学;TIME=下午四点半;PER=朵朵 :: -
+冰箱没鸡蛋了 去超市买点 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=去超市买点;LOC=超市 :: -
+把换季的被子晒一晒 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: TITLE=把换季的被子晒一晒 :: -
+这周末大扫除！ :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=120 d=life i=normal :: TITLE=大扫除;TIME=这周末 :: -
+燃气费交一下 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: TITLE=燃气费交一下 :: -
+宝宝后天打疫苗 上午九点社区医院 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=打疫苗;PER=宝宝;TIME=后天;TIME=上午九点;LOC=社区医院 :: -
+给班主任回消息说周五请假 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: TITLE=给班主任回消息说周五请假;PER=班主任 :: -
+老公衬衫该熨了 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: PER=老公 :: -
+张罗一下朵朵的生日会 场地蛋糕邀请都还没弄 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=张罗一下朵朵的生日会;PER=朵朵 :: -
+打算下半年把会计证考下来 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=把会计证考下来;TIME=下半年 :: -
+网上买的书桌还没到 等商家发货 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: PER=商家 :: -
+物业说明天派人来修水管 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: TIME=明天;PER=物业 :: -
+我妈说她帮着订年夜饭 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: PER=我妈 :: -
+朵朵对芒果过敏 :: add a=reference :: PER=朵朵 :: -
+家里wifi密码 sunny0518 :: add a=reference :: :: -
+等娃大一点想去学插花 :: add a=someday :: PER=娃 :: -
+mark一下那个空气炸锅蛋挞教程 :: mark a=someday :: :: -
+燃气费已经交啦 :: done :: TITLE=燃气费 :: -
+明天不用接朵朵了 她奶奶去 :: cancel :: TITLE=接朵朵;TIME=明天;PER=朵朵;PER=她奶奶 :: -
+打疫苗改到下周一了 :: reschedule :: TITLE=打疫苗;TIME=下周一 :: -
+宝宝上次疫苗是啥时候打的 :: query :: PER=宝宝 :: -
+晚饭吃啥好 推荐几个快手菜 :: query :: :: -
+先去取干洗的衣服，然后¦买袋米，¦回来把地拖了 :: multi
+给娃报游泳班，对了¦水电费也该交了 :: multi
+高数作业周日晚上截止 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=60 d=work i=normal :: TITLE=高数作业;TIME=周日晚上 :: -
+下午三点图书馆小组讨论 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=小组讨论;TIME=下午三点;LOC=图书馆 :: -
+把实验报告传到学习通上 :: add a=actionable s=1 q=1 m=1 p=0 c=电脑 e=2 d=work i=normal :: TITLE=把实验报告传到学习通上 :: -
+发邮件问导师开题的事 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=10 d=work i=normal :: TITLE=发邮件问导师开题的事;PER=导师 :: -
+六级要好好准备了 这次一定得过 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=high :: :: -
+毕业论文得开始搞了 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=毕业论文 :: -
+寒假找份实习 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=找份实习;TIME=寒假 :: -
+晚上去操场跑个五公里 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=去操场跑个五公里;TIME=晚上;LOC=操场 :: -
+室友帮我带饭 等着呢 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: PER=室友 :: -
+等辅导员审批我的请假条 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TITLE=等辅导员审批我的请假条;PER=辅导员 :: -
+学号是2023114087 :: add a=reference :: :: -
+有机会想去西藏骑行一次 :: add a=someday :: :: -
+稍后看 B站那个线性代数速成 :: mark a=someday :: :: -
+想看奥本海默 :: mark a=someday :: :: -
+高数作业交了！ :: done :: TITLE=高数作业 :: -
+小组讨论取消了不用去了 :: cancel :: TITLE=小组讨论 :: -
+跑步推到明天早上吧 :: reschedule :: TITLE=跑步;TIME=明天早上 :: -
+我下周有几门考试 :: query :: :: -
+附近有没有便宜的打印店 :: query :: :: -
+中午记得给我爸打电话要生活费 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: TITLE=给我爸打电话要生活费;TIME=中午;PER=我爸 :: -
+把选修课选了 明天中午十二点开抢 千万别忘 :: add a=actionable s=1 q=0 m=1 p=1 c=电脑 e=10 d=work i=high :: TITLE=把选修课选了;TIME=明天中午十二点 :: -
+洗衣服 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: TITLE=洗衣服 :: -
+还书，再¦给奶茶店兼职的店长发排班时间 :: multi
+复习第三章 ¦做两套题 ¦明早去教务处盖章 :: multi
+周一上午八点半科室病例讨论 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=科室病例讨论;TIME=周一上午八点半 :: -
+下午查完房把出院小结写了 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: :: -
+给7床家属打电话交代一下手术风险 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=给7床家属打电话交代一下手术风险;PER=7床家属 :: -
+周四下午两点门诊 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=门诊;TIME=周四下午两点 :: -
+继续教育学分年底前要修满 得抓紧了 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=high :: TITLE=继续教育学分年底前要修满;TIME=年底 :: -
+那篇SCI综述慢慢写 不急 :: add a=actionable s=0 q=0 m=1 p=0 c=电脑 e=240 d=work i=low :: TITLE=那篇SCI综述 :: -
+护士长排班表还没发我 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=护士长 :: -
+样本送检验科了等结果 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=检验科 :: -
+等周主任帮我改课题申报书 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TITLE=等周主任帮我改课题申报书;PER=周主任 :: -
+值班室门禁密码4729# :: add a=reference :: :: -
+退休了想开个小诊所 :: add a=someday :: :: -
+收藏 丁香园那篇房颤指南解读 :: mark a=someday :: :: -
+出院小结写完了 :: done :: TITLE=出院小结 :: -
+周六的值班换掉了 不用去了 :: cancel :: TITLE=值班;TIME=周六 :: -
+病例讨论推迟到周三 :: reschedule :: TITLE=病例讨论;TIME=周三 :: -
+帮我找一下周主任的手机号 :: query :: PER=周主任 :: -
+下了夜班去接我妈来复查 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=去接我妈来复查;TIME=下了夜班;PER=我妈 :: -
+明天早上记得空腹抽血体检 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=空腹抽血体检;TIME=明天早上 :: -
+开医嘱，然后¦找周主任签字 :: multi
+下午三点会诊，¦晚上给儿子检查作业 :: multi
+明天一早去批发市场进货 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=120 d=work i=normal :: TITLE=去批发市场进货;TIME=明天一早;LOC=批发市场 :: -
+房租5号之前转给房东 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=房租5号之前转给房东;TIME=5号;PER=房东 :: -
+供货商老马的账今天结一下 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=供货商老马的账今天结一下;TIME=今天;PER=供货商老马 :: -
+关门以后盘一下库存 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=60 d=work i=normal :: TITLE=盘一下库存;TIME=关门以后 :: -
+门口招牌灯坏了找人修 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=门口招牌灯坏了找人修 :: -
+营业执照年报别超期了 很重要 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=high :: TITLE=营业执照年报 :: -
+过年前想把店面重新装一下 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=把店面重新装一下;TIME=过年 :: -
+开个抖音号把店里生意做起来 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=开个抖音号把店里生意做起来 :: -
+可乐跟老马订过了 他说后天送到 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=老马;TIME=后天 :: -
+小美去办健康证了 等她拿回来 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=小美 :: -
+老马的电话138 0013 8000 :: add a=reference :: PER=老马 :: -
+生意稳定了考虑开分店 :: add a=someday :: :: -
+抖音上那个摆货陈列的视频存一下 :: mark a=someday :: :: -
+货款结清了 :: done :: TITLE=货款 :: -
+瓜子那单不要了 跟厂家说过了 :: cancel :: TITLE=瓜子那单;PER=厂家 :: -
+进货改成周五去 :: reschedule :: TITLE=进货;TIME=周五 :: -
+这个月房租交了没 :: query :: :: -
+晚上把临期的牛奶下架 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=10 d=work i=normal :: TITLE=把临期的牛奶下架;TIME=晚上 :: -
+收银机的小票纸快没了 网上下单 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: :: -
+补货，还有¦冰柜该除霜了 :: multi
+先交电费 然后¦去工商所拿材料 :: multi
+首页banner改第三版 周五给客户 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=首页banner改第三版;TIME=周五;PER=客户 :: -
+把切图打包发给前端小马 :: add a=actionable s=1 q=1 m=1 p=0 c=电脑 e=2 d=work i=normal :: TITLE=把切图打包发给前端小马;PER=前端小马 :: -
+明天下午两点设计评审 三楼大会议室 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=设计评审;TIME=明天下午两点;LOC=三楼大会议室 :: -
+logo方案出三个方向 最晚下周二 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=120 d=work i=normal :: TITLE=logo方案出三个方向;TIME=下周二 :: -
+作品集要整个重做 准备跳槽了 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=作品集要整个重做 :: -
+想系统学一下C4D :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=系统学一下C4D :: -
+甲方说晚点给反馈 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=晚点;PER=甲方 :: -
+印刷厂在打样 大概周四能拿到 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=周四;PER=印刷厂 :: -
+品牌主色 #2F6BFF 辅色 #FFB020 :: add a=reference :: :: -
+哪天有灵感了画一套猫的表情包 :: add a=someday :: :: -
+dribbble这个配色好看 收藏了 https://dribbble.com/shots/2291 :: mark a=someday :: :: -
+切图发过去了 :: done :: TITLE=切图 :: -
+海报那个需求砍掉了 :: cancel :: TITLE=海报那个需求 :: -
+评审挪到周四下午三点 :: reschedule :: TITLE=评审;TIME=周四下午三点 :: -
+甲方上次提的修改意见在哪 :: query :: PER=甲方 :: -
+周六下午三点撸铁课 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=撸铁课;TIME=周六下午三点 :: -
+猫砂快用完了 下单 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: :: -
+带团子去宠物医院剪指甲 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=60 d=life i=normal :: TITLE=带团子去宠物医院剪指甲;LOC=宠物医院 :: -
+导出终稿，顺便¦把发票开给甲方 :: multi
+下午改图 ¦晚上约阿May吃火锅 :: multi
+早上七点公园打太极 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=公园打太极;TIME=早上七点;LOC=公园 :: -
+降压药快吃完了 去社区卫生站再开点 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=去社区卫生站再开点;LOC=社区卫生站 :: -
+给阳台那几盆兰花浇水 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=10 d=life i=normal :: TITLE=给阳台那几盆兰花浇水 :: -
+晚上八点跟孙子视频 :: add a=actionable s=1 q=0 m=1 p=1 c=电话 e=30 d=life i=normal :: TITLE=跟孙子视频;TIME=晚上八点;PER=孙子 :: -
+礼拜天老战友聚会 在德兴楼 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=120 d=life i=normal :: TITLE=老战友聚会;TIME=礼拜天;PER=老战友;LOC=德兴楼 :: -
+那个医保的事啊打个电话问问清楚 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: :: -
+给老李头回个电话 就说我去 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: TITLE=给老李头回个电话;PER=老李头 :: -
+开春了想把院子里那块地整出来种菜 翻土买苗搭架子 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=把院子里那块地整出来种菜;TIME=开春 :: -
+闺女说周末帮我把电视修好 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: TIME=周末;PER=闺女 :: -
+眼镜送去修了 师傅说弄好了打电话给我 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: PER=师傅 :: -
+儿子给我买的血压计还在路上 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: PER=儿子 :: -
+降压药一天一片 早饭后吃 :: add a=reference :: :: -
+身子骨还行的话哪年去趟新疆 :: add a=someday :: :: -
+有空了想把老照片都扫描存起来 :: add a=someday :: :: -
+那个八段锦的视频帮我存起来 :: mark a=someday :: :: -
+亮剑 :: mark a=someday :: :: -
+药开回来了 :: done :: TITLE=药 :: -
+老伴说聚会她不去了 把她那份取消 :: cancel :: TITLE=聚会;PER=老伴 :: -
+太极改成八点半 天太冷 :: reschedule :: TITLE=太极;TIME=八点半 :: -
+明天会不会下雨啊 :: query :: :: -
+我那个存折密码记在哪儿了 :: query :: :: -
+取报纸 顺道¦买两斤排骨 :: multi
+上午去交有线电视费，¦下午接孙子放学 :: multi
+周五前打电话把年会场地定下来 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=打电话把年会场地定下来;TIME=周五 :: -
+年会整个流程节目抽奖都归我筹备 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: :: -
+给新员工小郑办门禁卡 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=10 d=work i=normal :: TITLE=给新员工小郑办门禁卡;PER=新员工小郑 :: -
+王总的机票报销单点一下审批 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=王总的机票报销单点一下审批;PER=王总 :: -
+下周一上午九点半面试应聘前台的小李 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=面试应聘前台的小李;TIME=下周一上午九点半;PER=小李 :: -
+会议纪要整理出来归档 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=会议纪要整理出来归档 :: -
+打印纸和墨盒要补了 找供应商下单 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: PER=供应商 :: -
+工牌的设计稿等设计部出 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: PER=设计部 :: -
+保洁公司报价说明天给 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=明天;PER=保洁公司 :: -
+考勤异常让各部门主管周三前确认 我等他们 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=周三;PER=各部门主管 :: -
+快递柜取件码8813 :: add a=reference :: :: -
+场地订好了 :: done :: TITLE=场地 :: -
+明天的消防演练取消 :: cancel :: TITLE=消防演练;TIME=明天 :: -
+把面试往后挪一天 :: reschedule :: TITLE=面试 :: -
+还有谁的报销没交 :: query :: :: -
+订下午茶，对了¦会议室投影仪坏了报修一下 :: multi
+通知大家周五大扫除 然后¦把值日表更新了 :: multi
+公积金基数调整的文章mark一下 :: mark a=someday :: :: -
+今天下班前务必把社保增员办了 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=high :: TITLE=把社保增员办了;TIME=今天下班 :: -
+中午吃完去药店买个护腰 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=去药店买个护腰;TIME=中午吃完;LOC=药店 :: -
+元旦回老家的票今晚抢一下 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: TIME=今晚;LOC=老家 :: -
+公众号那篇稿子周三交给编辑 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=120 d=work i=normal :: TITLE=公众号那篇稿子周三交给编辑;TIME=周三;PER=编辑 :: -
+翻译的活儿还剩两千字 下午赶完 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=120 d=work i=normal :: TIME=下午 :: -
+晚上十一点跟纽约那边开个zoom :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TIME=晚上十一点;PER=纽约那边 :: -
+给甲方何小姐发invoice :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=10 d=work i=normal :: TITLE=给甲方何小姐发invoice;PER=甲方何小姐 :: -
+回一下编辑的微信 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=回一下编辑的微信;PER=编辑 :: -
+个税汇算得在电脑上弄一下 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=life i=normal :: TITLE=个税汇算 :: -
+要搬家了 找房打包退押金一堆事 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=搬家 :: -
+打算三个月内把个人网站从零做上线 :: add a=actionable s=0 q=0 m=1 p=0 c=电脑 e=240 d=work i=normal :: TITLE=把个人网站从零做上线;TIME=三个月内 :: -
+尾款对方说月底结 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=work i=normal :: TIME=月底;PER=对方 :: -
+房东说押金下周退 :: add a=actionable s=1 q=0 m=0 p=0 c=无 e=10 d=life i=normal :: TIME=下周;PER=房东 :: -
+何小姐的付款账期是45天 :: add a=reference :: PER=何小姐 :: -
+以后想在大理住上半年 :: add a=someday :: :: -
+《置身事内》想看 :: mark a=someday :: :: -
+稿子交掉了 终于 :: done :: TITLE=稿子 :: -
+今晚的zoom对方取消了 :: cancel :: TITLE=zoom;TIME=今晚;PER=对方 :: -
+交稿时间延到下周五了 :: reschedule :: TITLE=交稿;TIME=下周五 :: -
+这个月接的单子一共多少钱 :: query :: :: -
+大理有什么适合长住的地方推荐下 :: query :: LOC=大理 :: -
+上午把翻译收个尾，¦下午去看房 :: multi
+发invoice 顺便¦问下何小姐下个项目啥时候开 :: multi
+给房东打个电话说下月不续租了 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: TITLE=给房东打个电话说下月不续租了;PER=房东 :: -
+把接口文档补一下 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=把接口文档补一下 :: -
+下午四点半和QA过用例 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=和QA过用例;TIME=下午四点半;PER=QA :: -
+staging环境今天部署一下 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: TIME=今天 :: -
+jira上那两个单子关一下 :: add a=actionable s=1 q=1 m=1 p=0 c=电脑 e=2 d=work i=normal :: TITLE=jira上那两个单子关一下 :: -
+公司续费的域名快到期了赶紧处理 很急 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=10 d=work i=high :: :: -
+周末去配副眼镜 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=60 d=life i=normal :: TITLE=去配副眼镜;TIME=周末 :: -
+明早九点半去万达那边见张总 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=work i=normal :: TITLE=去万达那边见张总;TIME=明早九点半;LOC=万达;PER=张总 :: -
+把样品快递给杭州的周老板 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=10 d=work i=normal :: TITLE=把样品快递给杭州的周老板;LOC=杭州;PER=周老板 :: -
+发票抬头发给吴会计 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=发票抬头发给吴会计;PER=吴会计 :: -
+季度述职报告月底要交 得花时间写 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=120 d=work i=normal :: TITLE=季度述职报告;TIME=月底 :: -
+周五晚上请高总吃饭 订个包间 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=120 d=work i=normal :: TITLE=请高总吃饭;TIME=周五晚上;PER=高总 :: -
+跟法务小林确认下合同第三条能不能改 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=跟法务小林确认下合同第三条能不能改;PER=法务小林 :: -
+信用卡明天最后还款日 别忘 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=high :: TIME=明天 :: -
+明天家长会两点钟在学校 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=家长会;TIME=明天;TIME=两点钟;LOC=学校 :: -
+炖个排骨汤给公公送过去 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=60 d=life i=normal :: TITLE=炖个排骨汤给公公送过去;PER=公公 :: -
+把小宇的校服洗了脏得不行 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: TITLE=把小宇的校服洗了;PER=小宇 :: -
+尿不湿网上囤两箱 趁打折 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=life i=normal :: TITLE=尿不湿网上囤两箱 :: -
+手工作业要个纸箱 找一下 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=10 d=life i=normal :: :: -
+社团招新海报周三前做好 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=60 d=work i=normal :: TITLE=社团招新海报;TIME=周三 :: -
+去打印店把简历打十份 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=10 d=work i=normal :: TITLE=去打印店把简历打十份;LOC=打印店 :: -
+饭卡充值 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: TITLE=饭卡充值 :: -
+周六上午考普通话 带准考证 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=work i=normal :: TITLE=考普通话;TIME=周六上午 :: -
+生日礼物给女朋友挑一个 她下礼拜过生日 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=30 d=life i=normal :: TITLE=生日礼物给女朋友挑一个;PER=女朋友 :: -
+周五上午十点院感培训 三号楼报告厅 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=院感培训;TIME=周五上午十点;LOC=三号楼报告厅 :: -
+把上个月的病历补签了 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: TITLE=把上个月的病历补签了 :: -
+给爱人回个信息说今晚加班 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: TITLE=给爱人回个信息说今晚加班;PER=爱人 :: -
+下班顺路加个油 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=10 d=life i=normal :: TITLE=加个油;TIME=下班 :: -
+早上六点去拿货 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=work i=normal :: TITLE=去拿货;TIME=早上六点 :: -
+把价签换成过节的 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=30 d=work i=normal :: TITLE=把价签换成过节的 :: -
+外卖平台那个差评回复一下 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=work i=normal :: TITLE=外卖平台那个差评回复一下 :: -
+周四跟摄影师老K拍产品图 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=120 d=work i=normal :: TITLE=跟摄影师老K拍产品图;TIME=周四;PER=摄影师老K :: -
+字体授权的事问下法务 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: TITLE=字体授权的事问下法务;PER=法务 :: -
+显示器校色搞一下 不急 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=low :: TITLE=显示器校色搞一下 :: -
+跑个步 半小时 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=跑个步 :: -
+后天去银行把定期转存一下 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=去银行把定期转存一下;TIME=后天;LOC=银行 :: -
+下礼拜三上午骨科复诊 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=骨科复诊;TIME=下礼拜三上午 :: -
+把旧报纸捆一捆卖了 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=30 d=life i=normal :: TITLE=把旧报纸捆一捆卖了 :: -
+给老同事老郑寄两盒茶叶 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=30 d=life i=normal :: TITLE=给老同事老郑寄两盒茶叶;PER=老同事老郑 :: -
+老花镜找不着了 翻翻抽屉 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=10 d=life i=normal :: :: -
+帮市场部订个会议室 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=10 d=work i=normal :: TITLE=帮市场部订个会议室;PER=市场部 :: -
+下午三点消防检查 我陪着 :: add a=actionable s=1 q=0 m=1 p=1 c=无 e=60 d=work i=normal :: TITLE=消防检查;TIME=下午三点 :: -
+绿植租赁的合同快到期了打电话跟对方续一下 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: PER=对方 :: -
+新到的办公椅清点一下数量 :: add a=actionable s=1 q=0 m=1 p=0 c=无 e=10 d=work i=normal :: TITLE=新到的办公椅清点一下数量 :: -
+员工生日蛋糕这个月的别忘了订 :: add a=actionable s=1 q=0 m=1 p=0 c=电话 e=10 d=work i=normal :: :: -
+周一把初稿发给出版社的田老师 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=10 d=work i=normal :: TITLE=把初稿发给出版社的田老师;TIME=周一;PER=出版社的田老师 :: -
+社保自己交的那部分该缴了 :: add a=actionable s=1 q=1 m=1 p=0 c=电话 e=2 d=life i=normal :: :: -
+约了牙医周二下午洗牙 :: add a=actionable s=1 q=0 m=1 p=1 c=外出 e=60 d=life i=normal :: TITLE=洗牙;PER=牙医;TIME=周二下午 :: -
+整理一下这个月的收支表格 :: add a=actionable s=1 q=0 m=1 p=0 c=电脑 e=30 d=work i=normal :: TITLE=整理一下这个月的收支表格 :: -
+晚上把垃圾倒了 :: add a=actionable s=1 q=0 m=1 p=0 c=家里 e=10 d=life i=normal :: TITLE=把垃圾倒了;TIME=晚上 :: -
+快递到丰巢了下楼取 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=10 d=life i=normal :: LOC=丰巢 :: -
+明天下午两点宽带师傅上门 得在家等 :: add a=actionable s=1 q=0 m=1 p=1 c=家里 e=60 d=life i=normal :: TIME=明天下午两点;PER=宽带师傅 :: -
+护照过期了得去出入境换 :: add a=actionable s=1 q=0 m=1 p=0 c=外出 e=60 d=life i=normal :: LOC=出入境 :: -
+考研这事定了 明年十二月上考场 得排个计划 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TIME=明年十二月 :: -
+年底要把科室的质控体系搭起来 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=work i=normal :: TITLE=把科室的质控体系搭起来;TIME=年底 :: -
+给爸妈办一场金婚宴 订酒店请亲戚一大摊事 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=给爸妈办一场金婚宴;PER=爸妈;PER=亲戚 :: -
+要把驾照考了 :: add a=actionable s=0 q=0 m=1 p=0 c=无 e=240 d=life i=normal :: TITLE=把驾照考了 :: -
+投影仪遥控器放在左边第二个抽屉 :: add a=reference :: :: -
+妈妈的血型是O型 :: add a=reference :: PER=妈妈 :: -
+结论是缓存穿透导致的超时 记一下 :: add a=reference :: :: -
+有空了学学做面包 :: add a=someday :: :: -
+哪天想把书房弄成工作室 :: add a=someday :: :: -
+以后要是有钱了资助几个学生 :: add a=someday :: :: -
+将来想养只柯基 :: add a=someday :: :: -
+等不忙了想去考个潜水证玩玩 :: add a=someday :: :: -
+稍后看 https://mp.weixin.qq.com/s/aB3xQ9 :: mark a=someday :: :: -
+想看那本《长安的荔枝》 :: mark a=someday :: :: -
+沙丘2 收藏 :: mark a=someday :: :: -
+水电费缴过了哈 :: done :: TITLE=水电费 :: -
+给高总的方案我已经发出去了 :: done :: TITLE=方案;PER=高总 :: -
+牙医那个预约帮我删了 :: cancel :: TITLE=预约;PER=牙医 :: -
+下午的消防检查不来了 取消吧 :: cancel :: TITLE=消防检查;TIME=下午 :: -
+家长会改到周五了 :: reschedule :: TITLE=家长会;TIME=周五 :: -
+把洗牙往后延到下个月 :: reschedule :: TITLE=洗牙;TIME=下个月 :: -
+我记的那个取件码是多少 :: query :: :: -
+有啥适合当节礼的东西推荐一下 :: query :: :: -
+最近有什么重要的事被我拖着没做 :: query :: :: -
+帮我翻翻之前记的wifi密码 :: query :: :: -
+买完菜去接娃 顺便¦把干洗店的衣服拿了 :: multi

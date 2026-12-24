@@ -1,0 +1,380 @@
+周报发过去了 :: done :: TITLE=周报 :: -
+猫砂换好了 :: done :: TITLE=猫砂 :: -
+刚把合同寄给法务了 :: done :: TITLE=把合同寄给法务;PER=法务 :: -
+报销单交上去啦 :: done :: TITLE=报销单 :: -
+牛奶买到了 :: done :: TITLE=牛奶 :: -
+那个登录页的bug修完了 :: done :: TITLE=登录页的bug :: -
+跟张总的电话打完了 :: done :: TITLE=跟张总的电话;PER=张总 :: -
+水电费交了哈 :: done :: TITLE=水电费 :: -
+ok季度预算表搞定 :: done :: TITLE=季度预算表 :: -
+给我妈的生日礼物已经下单了 :: done :: TITLE=给我妈的生日礼物;PER=我妈 :: -
+快递拿回来了 :: done :: TITLE=快递 :: -
+体检做完了终于 :: done :: TITLE=体检 :: -
+PPT改好发群里了 :: done :: TITLE=PPT :: -
+房租转给房东了 :: done :: TITLE=房租;PER=房东 :: -
+那封英文邮件回掉了 :: done :: TITLE=那封英文邮件 :: -
+娃的疫苗打完了 :: done :: TITLE=娃的疫苗;PER=娃 :: -
+车险续上了 :: done :: TITLE=车险 :: -
+代码评审过完了可以划掉 :: done :: TITLE=代码评审 :: -
+阳台那堆纸箱清掉了 :: done :: TITLE=阳台那堆纸箱 :: -
+客户要的报价单刚刚发出去了 :: done :: TITLE=报价单;PER=客户 :: -
+签证材料递交了 :: done :: TITLE=签证材料 :: -
+洗衣机里的衣服晾好了 :: done :: TITLE=洗衣机里的衣服 :: -
+接口文档写完咯 :: done :: TITLE=接口文档 :: -
+和李姐对完账了 :: done :: TITLE=和李姐对完账;PER=李姐 :: -
+健身打卡完成 :: done :: TITLE=健身打卡 :: -
+发版发完了 线上没啥问题 :: done :: TITLE=发版 :: -
+机票订好了哦 :: done :: TITLE=机票 :: -
+狗粮补货了 :: done :: TITLE=狗粮 :: -
+王工那边的需求我确认过了 :: done :: TITLE=王工那边的需求;PER=王工 :: -
+会议室订上了 :: done :: TITLE=会议室 :: -
+物业费那事办妥了 :: done :: TITLE=物业费 :: -
+给小陈的反馈给过了 :: done :: TITLE=给小陈的反馈;PER=小陈 :: -
+牙洗完了 不用再提醒我 :: done :: TITLE=牙 :: -
+厨房水龙头修好了 :: done :: TITLE=厨房水龙头 :: -
+年终总结总算憋出来了 :: done :: TITLE=年终总结 :: -
+发工资条的事弄完了 :: done :: TITLE=发工资条 :: -
+取钱取过了 :: done :: TITLE=取钱 :: -
+刚从银行出来 卡办好了 :: done :: TITLE=卡;LOC=银行 :: -
+周末大扫除干完了累死 :: done :: TITLE=大扫除;TIME=周末 :: -
+数据库备份跑完了 :: done :: TITLE=数据库备份 :: -
+面试安排给HR发过去了 :: done :: TITLE=面试安排;PER=HR :: -
+药已经吃了 :: done :: TITLE=药 :: -
+4S店保养做好了车开回来了 :: done :: TITLE=保养;LOC=4S店 :: -
+跟财务催过发票了 :: done :: TITLE=跟财务催过发票;PER=财务 :: -
+花浇了 :: done :: TITLE=花 :: -
+论文初稿发给导师了！ :: done :: TITLE=论文初稿;PER=导师 :: -
+OA上那几个审批都点完了 :: done :: TITLE=那几个审批 :: -
+火车票抢到了耶 :: done :: TITLE=火车票 :: -
+给客户寄的样品已经发出 :: done :: TITLE=给客户寄的样品;PER=客户 :: -
+早上的站会开完了 :: done :: TITLE=站会;TIME=早上 :: -
+孩子学费缴清了 :: done :: TITLE=孩子学费;PER=孩子 :: -
+简历改完了投出去三份 :: done :: TITLE=简历 :: -
+把旧手机卖掉了 :: done :: TITLE=把旧手机卖掉 :: -
+小区门口取完药了 :: done :: TITLE=取完药;LOC=小区门口 :: -
+测试用例补齐了 :: done :: TITLE=测试用例 :: -
+爸的降压药买了两盒 :: done :: TITLE=爸的降压药;PER=爸 :: -
+宽带续费弄好了 :: done :: TITLE=宽带续费 :: -
+done 周会纪要已同步 :: done :: TITLE=周会纪要 :: -
+冰箱清完了扔了一堆过期的 :: done :: TITLE=冰箱 :: -
+刘经理要的数据我给他了 :: done :: TITLE=刘经理要的数据;PER=刘经理 :: -
+驾照换证办完啦 :: done :: TITLE=驾照换证 :: -
+礼金转过去了 :: done :: TITLE=礼金 :: -
+搬家公司联系好了 这条勾掉 :: done :: TITLE=搬家公司;PER=搬家公司 :: -
+背完今天的单词了 :: done :: TITLE=单词;TIME=今天 :: -
+官网文案上线了 :: done :: TITLE=官网文案 :: -
+老板交代的竞品分析弄出来了 :: done :: TITLE=竞品分析;PER=老板 :: -
+垃圾倒啦 :: done :: TITLE=垃圾 :: -
+机房那台服务器重启过了 :: done :: TITLE=机房那台服务器;LOC=机房 :: -
+给丈母娘挑的围巾买好了 :: done :: TITLE=给丈母娘挑的围巾;PER=丈母娘 :: -
+招聘JD发布了 :: done :: TITLE=招聘JD :: -
+幼儿园的表填完交给老师了 :: done :: TITLE=幼儿园的表;PER=老师;LOC=幼儿园 :: -
+上周欠的周报补上了 :: done :: TITLE=周报;TIME=上周 :: -
+公积金提取办下来了 :: done :: TITLE=公积金提取 :: -
+窗帘装好了 :: done :: TITLE=窗帘 :: -
+跟供应商的价格谈妥了 :: done :: TITLE=跟供应商的价格;PER=供应商 :: -
+瑜伽课上完了 :: done :: TITLE=瑜伽课 :: -
+那个合并请求我合了 :: done :: TITLE=那个合并请求 :: -
+信用卡还清了松口气 :: done :: TITLE=信用卡 :: -
+去邮局把明信片寄了 搞定 :: done :: TITLE=把明信片寄了;LOC=邮局 :: -
+培训签到表收齐了 :: done :: TITLE=培训签到表 :: -
+蛋糕订了 :: done :: TITLE=蛋糕 :: -
+帮阿强搬完家了 :: done :: TITLE=帮阿强搬完家;PER=阿强 :: -
+工时填了 :: done :: TITLE=工时 :: -
+眼镜配好拿到手了 :: done :: TITLE=眼镜 :: -
+系统迁移那块儿收尾了 :: done :: TITLE=系统迁移 :: -
+外婆那边电话打过啦 聊了半天 :: done :: TITLE=外婆那边电话;PER=外婆 :: -
+充电桩申请提交了 :: done :: TITLE=充电桩申请 :: -
+演示环境部署好了 :: done :: TITLE=演示环境 :: -
+换季衣服收拾完了 :: done :: TITLE=换季衣服 :: -
+发给周律师的授权书他收到了这条可以结了 :: done :: TITLE=授权书;PER=周律师 :: -
+绿萝换完盆了 :: done :: TITLE=绿萝换完盆 :: -
+离职交接做完了 :: done :: TITLE=离职交接 :: -
+周三的团建不搞了 :: cancel :: TITLE=团建;TIME=周三 :: -
+健身房那个不去了 删掉吧 :: cancel :: TITLE=健身房那个;LOC=健身房 :: -
+买咖啡豆那条删了 家里还有 :: cancel :: TITLE=买咖啡豆;LOC=家里 :: -
+跟王总的饭局黄了 :: cancel :: TITLE=跟王总的饭局;PER=王总 :: -
+周报这周不用写了 :: cancel :: TITLE=周报;TIME=这周 :: -
+取消明天的牙医预约 :: cancel :: TITLE=牙医预约;TIME=明天 :: -
+那个海报不用做了客户不要了 :: cancel :: TITLE=那个海报;PER=客户 :: -
+出差取消了机票的事不用管了 :: cancel :: TITLE=出差 :: -
+下午的评审会撤了 :: cancel :: TITLE=评审会;TIME=下午 :: -
+给房东打电话那个不用打了 他自己来过了 :: cancel :: TITLE=给房东打电话;PER=房东 :: -
+把学吉他删掉吧 坚持不下来 :: cancel :: TITLE=学吉他 :: -
+快递不用取了我老公拿了 :: cancel :: TITLE=快递;PER=我老公 :: -
+周末爬山取消 要下雨 :: cancel :: TITLE=爬山;TIME=周末 :: -
+埋点需求砍掉了 :: cancel :: TITLE=埋点需求 :: -
+不去超市了 网上买过了 :: cancel :: TITLE=去超市;LOC=超市 :: -
+陈姐说那份材料不用交了 :: cancel :: TITLE=那份材料;PER=陈姐 :: -
+把续费视频会员那条去掉 :: cancel :: TITLE=续费视频会员 :: -
+相亲不去了 :: cancel :: TITLE=相亲 :: -
+年会节目那个撤销吧没人报名 :: cancel :: TITLE=年会节目 :: -
+不用提醒我喝水了 :: cancel :: TITLE=喝水 :: -
+明早接机不用去了他改坐高铁 :: cancel :: TITLE=接机;TIME=明早 :: -
+体检套餐我不做了 退了 :: cancel :: TITLE=体检套餐 :: -
+下周的培训主办方取消了 :: cancel :: TITLE=培训;TIME=下周;PER=主办方 :: -
+删掉 修自行车 :: cancel :: TITLE=修自行车 :: -
+供应商那个拜访取消掉 :: cancel :: TITLE=供应商那个拜访;PER=供应商 :: -
+给孩子报游泳班的事算了 :: cancel :: TITLE=给孩子报游泳班;PER=孩子 :: -
+日报系统下线了以后日报都不用填 :: cancel :: TITLE=日报 :: -
+火锅局散了 别记着了 :: cancel :: TITLE=火锅局 :: -
+那个AB测试不跑了 :: cancel :: TITLE=那个AB测试 :: -
+回老家的计划泡汤了 :: cancel :: TITLE=回老家的计划;LOC=老家 :: -
+不用给老赵发文件了 他已经有了 :: cancel :: TITLE=给老赵发文件;PER=老赵 :: -
+物业通知停水取消了 接水那条删掉 :: cancel :: TITLE=接水;PER=物业 :: -
+周五晚上的电影不看了 :: cancel :: TITLE=电影;TIME=周五晚上 :: -
+那单黄了 合同不用拟了 :: cancel :: TITLE=合同 :: -
+换手机这事先划掉 不换了 :: cancel :: TITLE=换手机 :: -
+猫的绝育手术取消 医生说还太小 :: cancel :: TITLE=猫的绝育手术;PER=医生 :: -
+季度述职今年不搞了 :: cancel :: TITLE=季度述职;TIME=今年 :: -
+办健身卡那个删了吧太贵 :: cancel :: TITLE=办健身卡 :: -
+和小林的一对一取消 :: cancel :: TITLE=和小林的一对一;PER=小林 :: -
+压测任务可以删了 :: cancel :: TITLE=压测任务 :: -
+窗户不擦了 请了保洁 :: cancel :: TITLE=窗户;PER=保洁 :: -
+驾校的课退掉了 不学了 :: cancel :: TITLE=驾校的课 :: -
+邀请函不用寄了改发电子版就行 旧的那条删掉 :: cancel :: TITLE=邀请函 :: -
+下午三点那个会取消啦 :: cancel :: TITLE=会;TIME=下午三点 :: -
+元宵聚会不办了 :: cancel :: TITLE=元宵聚会 :: -
+老板说周末加班取消 :: cancel :: TITLE=加班;TIME=周末;PER=老板 :: -
+不考雅思了把备考那些都清掉 :: cancel :: TITLE=备考 :: -
+订酒店的事作废 朋友家有地方住 :: cancel :: TITLE=订酒店;PER=朋友 :: -
+给表弟介绍工作那条不用了他找到了 :: cancel :: TITLE=给表弟介绍工作;PER=表弟 :: -
+线下沙龙场地没批下来 活动取消 :: cancel :: TITLE=线下沙龙 :: -
+别买西瓜了 妈买了 :: cancel :: TITLE=买西瓜;PER=妈 :: -
+图书馆那本书不用还了我直接赔了 :: cancel :: TITLE=图书馆那本书;LOC=图书馆 :: -
+前端重构先不做了 从清单里拿掉 :: cancel :: TITLE=前端重构 :: -
+周四跟猎头的电话不打了 :: cancel :: TITLE=跟猎头的电话;TIME=周四;PER=猎头 :: -
+宠物店洗澡预约帮我取消 :: cancel :: TITLE=宠物店洗澡预约;LOC=宠物店 :: -
+那个周年礼盒方案毙了 :: cancel :: TITLE=周年礼盒方案 :: -
+不用等设计出图了这功能不上了 :: cancel :: TITLE=这功能;PER=设计 :: -
+清理C盘这条删了 换新电脑了 :: cancel :: TITLE=清理C盘 :: -
+同学聚会我就不参加了 划掉 :: cancel :: TITLE=同学聚会 :: -
+给车打蜡算了吧 :: cancel :: TITLE=给车打蜡 :: -
+3楼会议室的分享会不开了 :: cancel :: TITLE=分享会;LOC=3楼会议室 :: -
+早起跑步这个任务取消 膝盖疼 :: cancel :: TITLE=早起跑步 :: -
+领导说那个汇报材料别弄了 :: cancel :: TITLE=那个汇报材料;PER=领导 :: -
+周会改到周四下午 :: reschedule :: TITLE=周会;TIME=周四下午 :: -
+把看牙挪到下周六 :: reschedule :: TITLE=看牙;TIME=下周六 :: -
+报告延期到月底再交 :: reschedule :: TITLE=报告;TIME=月底 :: -
+跟张总的会推迟到三点半 :: reschedule :: TITLE=跟张总的会;TIME=三点半;PER=张总 :: -
+体检换成一月十号 :: reschedule :: TITLE=体检;TIME=一月十号 :: -
+发版提前到今晚 :: reschedule :: TITLE=发版;TIME=今晚 :: -
+健身改明天吧今天太累 :: reschedule :: TITLE=健身;TIME=明天 :: -
+评审往后推两天 :: reschedule :: TITLE=评审;TIME=往后推两天 :: -
+取快递那个明早再说 :: reschedule :: TITLE=取快递;TIME=明早 :: -
+和小吴吃饭改周日中午了 :: reschedule :: TITLE=和小吴吃饭;TIME=周日中午;PER=小吴 :: -
+客户说演示能不能挪到下周一 帮我改一下 :: reschedule :: TITLE=演示;TIME=下周一;PER=客户 :: -
+大扫除挪到元旦那天 :: reschedule :: TITLE=大扫除;TIME=元旦那天 :: -
+交物业费改成五号提醒我 :: reschedule :: TITLE=交物业费;TIME=五号 :: -
+预算表的deadline延到周五 :: reschedule :: TITLE=预算表;TIME=周五 :: -
+接孩子时间提前到四点二十 :: reschedule :: TITLE=接孩子;TIME=四点二十;PER=孩子 :: -
+面试挪一下 改到后天上午十点 :: reschedule :: TITLE=面试;TIME=后天上午十点 :: -
+给爸妈打电话推到晚上八点 :: reschedule :: TITLE=给爸妈打电话;TIME=晚上八点;PER=爸妈 :: -
+周三的培训改周五了 :: reschedule :: TITLE=培训;TIME=周三;TIME=周五 :: -
+年终总结往后挪一周 :: reschedule :: TITLE=年终总结;TIME=往后挪一周 :: -
+洗车改个时间 周末去 :: reschedule :: TITLE=洗车;TIME=周末 :: -
+例会以后都改成周二早上 :: reschedule :: TITLE=例会;TIME=周二早上 :: -
+理发推到节后 :: reschedule :: TITLE=理发;TIME=节后 :: -
+牙医那边说改约下周三下午两点 :: reschedule :: TITLE=牙医;TIME=下周三下午两点;PER=牙医 :: -
+把修空调改到后天 师傅明天没空 :: reschedule :: TITLE=修空调;TIME=后天;PER=师傅 :: -
+复盘会提前半小时 :: reschedule :: TITLE=复盘会;TIME=提前半小时 :: -
+写周报改到周五下班前 :: reschedule :: TITLE=写周报;TIME=周五下班 :: -
+跟房东签约延后到十五号 :: reschedule :: TITLE=跟房东签约;TIME=十五号;PER=房东 :: -
+背单词的提醒换到睡前 :: reschedule :: TITLE=背单词;TIME=睡前 :: -
+供应商来访改到月初 :: reschedule :: TITLE=供应商来访;TIME=月初;PER=供应商 :: -
+发邮件给Lisa那个挪到下午 :: reschedule :: TITLE=发邮件给Lisa;TIME=下午;PER=Lisa :: -
+办签证推迟到三月份 :: reschedule :: TITLE=办签证;TIME=三月份 :: -
+数据迁移延期 下个迭代再做 :: reschedule :: TITLE=数据迁移;TIME=下个迭代 :: -
+把续车险提前到这周内 :: reschedule :: TITLE=续车险;TIME=这周内 :: -
+聚餐改晚一点七点半开始 :: reschedule :: TITLE=聚餐;TIME=七点半 :: -
+瑜伽课调到周六下午 :: reschedule :: TITLE=瑜伽课;TIME=周六下午 :: -
+那个需求评审改下礼拜二 :: reschedule :: TITLE=那个需求评审;TIME=下礼拜二 :: -
+搬家往后延到开春 :: reschedule :: TITLE=搬家;TIME=开春 :: -
+还信用卡的提醒改成每月8号 :: reschedule :: TITLE=还信用卡;TIME=每月8号 :: -
+今天的跑步挪到明天早上 :: reschedule :: TITLE=跑步;TIME=今天;TIME=明天早上 :: -
+绩效面谈刘总改到四点了 :: reschedule :: TITLE=绩效面谈;TIME=四点;PER=刘总 :: -
+买年货推一推 腊月二十再去 :: reschedule :: TITLE=买年货;TIME=腊月二十 :: -
+周末的家长会提前到周五晚上 :: reschedule :: TITLE=家长会;TIME=周末;TIME=周五晚上 :: -
+把合同续签的事延到Q2 :: reschedule :: TITLE=合同续签;TIME=Q2 :: -
+打疫苗改到下个月 :: reschedule :: TITLE=打疫苗;TIME=下个月 :: -
+和法务过条款那个会挪到明天十一点 :: reschedule :: TITLE=和法务过条款那个会;TIME=明天十一点;PER=法务 :: -
+给猫剪指甲 改天晚上吧 改到周四晚上 :: reschedule :: TITLE=给猫剪指甲;TIME=周四晚上 :: -
+拜访陈老师往后挪到初三 :: reschedule :: TITLE=拜访陈老师;TIME=初三;PER=陈老师 :: -
+海报交稿时间提前到周二 :: reschedule :: TITLE=海报交稿;TIME=周二 :: -
+值班换到下周四 跟大刘对调了 :: reschedule :: TITLE=值班;TIME=下周四;PER=大刘 :: -
+航班改签到晚上九点那班了 :: reschedule :: TITLE=航班;TIME=晚上九点 :: -
+上线窗口改到凌晨一点 :: reschedule :: TITLE=上线窗口;TIME=凌晨一点 :: -
+遛狗提醒往后调半个钟头 :: reschedule :: TITLE=遛狗;TIME=往后调半个钟头 :: -
+季度对账挪到一月五号以后 :: reschedule :: TITLE=季度对账;TIME=一月五号以后 :: -
+约李医生复查改成周一 :: reschedule :: TITLE=约李医生复查;TIME=周一;PER=李医生 :: -
+4S店保养推到过完年 :: reschedule :: TITLE=保养;TIME=过完年;LOC=4S店 :: -
+读书会延一周 :: reschedule :: TITLE=读书会;TIME=延一周 :: -
+把缴社保改到十号 :: reschedule :: TITLE=缴社保;TIME=十号 :: -
+竞品调研先放放 下周再弄 改下日期 :: reschedule :: TITLE=竞品调研;TIME=下周 :: -
+给阿May的设计反馈改明天给 :: reschedule :: TITLE=给阿May的设计反馈;TIME=明天;PER=阿May :: -
+全员大会改线上 时间换到两点 :: reschedule :: TITLE=全员大会;TIME=两点 :: -
+钢琴课老师请假 改到周日上午 :: reschedule :: TITLE=钢琴课;TIME=周日上午;PER=老师 :: -
+寄样品那个顺延到周一 :: reschedule :: TITLE=寄样品;TIME=周一 :: -
+安装宽带改约下午两点到四点 :: reschedule :: TITLE=安装宽带;TIME=下午两点到四点 :: -
+考试时间改了 变成六月十五 :: reschedule :: TITLE=考试;TIME=六月十五 :: -
+跟HR谈薪那个往前提到周三 :: reschedule :: TITLE=跟HR谈薪;TIME=周三;PER=HR :: -
+换机油推到下次长途之前 :: reschedule :: TITLE=换机油;TIME=下次长途 :: -
+十点的站会以后改九点半 :: reschedule :: TITLE=站会;TIME=十点;TIME=九点半 :: -
+陪我妈逛街挪到初五行不 :: reschedule :: TITLE=陪我妈逛街;TIME=初五;PER=我妈 :: -
+还有啥没干完的 :: query :: :: -
+今天要做什么 :: query :: TIME=今天 :: -
+帮我看看明天有没有会 :: query :: TIME=明天 :: -
+张总那边回复了没 :: query :: PER=张总 :: -
+我在等谁的东西 :: query :: :: -
+上周我都完成了哪些 :: query :: TIME=上周 :: -
+报销交了没有啊 :: query :: :: -
+现在有半小时能干点啥 :: query :: :: -
+有什么好看的剧推荐一下 :: query :: :: -
+周五下午安排了什么 :: query :: TIME=周五下午 :: -
+那个合同走到哪一步了 :: query :: :: -
+我之前存的电影有哪些 :: query :: :: -
+王工答应给我的接口什么时候到 :: query :: PER=王工 :: -
+wifi密码是多少来着 :: query :: :: -
+停车位号记过没 :: query :: :: -
+这个月还有几个deadline :: query :: TIME=这个月 :: -
+最紧急的是哪件 :: query :: :: -
+我是不是忘了给房东转租金 :: query :: PER=房东 :: -
+猫砂换了没 :: query :: :: -
+去超市要买啥来着 :: query :: LOC=超市 :: -
+公司里有啥要处理的 :: query :: LOC=公司 :: -
+跟李姐约的是几点 :: query :: PER=李姐 :: -
+下周忙不忙 :: query :: TIME=下周 :: -
+周末有什么可以带娃去的地方 :: query :: TIME=周末;PER=娃 :: -
+找一下关于发票抬头的那条记录 :: query :: :: -
+打电话能解决的事列一下 :: query :: :: -
+快递是不是还没取 :: query :: :: -
+客户有几个问题没回 :: query :: PER=客户 :: -
+想看书了 书单里有啥 :: query :: :: -
+年终总结写到哪了 :: query :: :: -
+小陈手上那个活儿有消息吗 :: query :: PER=小陈 :: -
+今晚还剩几件事 :: query :: TIME=今晚 :: -
+牙医约的哪天 :: query :: PER=牙医 :: -
+我上次什么时候洗的车 :: query :: :: -
+给我推荐个适合通勤听的播客 :: query :: :: -
+财务那笔款批下来了吗 :: query :: PER=财务 :: -
+有没有过期没做的 :: query :: :: -
+哪些事拖太久了 :: query :: :: -
+后天要出门办的有几样 :: query :: TIME=后天 :: -
+刘经理让我干啥来着 :: query :: PER=刘经理 :: -
+体检报告出来没 :: query :: :: -
+现在该先弄哪个 :: query :: :: -
+车险什么时候到期 :: query :: :: -
+我说想学的那些东西还记得吗 :: query :: :: -
+昨天勾掉了几个 :: query :: TIME=昨天 :: -
+看看工作上还压着什么 :: query :: :: -
+医院那边的事还有吗 :: query :: LOC=医院 :: -
+给爸买药这事弄了没 :: query :: PER=爸 :: -
+老板交代的事做完几件了 :: query :: PER=老板 :: -
+明天上午能空出来吗 :: query :: TIME=明天上午 :: -
+晚饭吃啥好呢给点建议 :: query :: :: -
+供应商报价收到没有 :: query :: PER=供应商 :: -
+健身我这周去了几次 :: query :: TIME=这周 :: -
+路上能顺手办掉的有哪些 :: query :: :: -
+发给孙总的方案他看了吗 :: query :: PER=孙总 :: -
+二十八号有安排没 :: query :: TIME=二十八号 :: -
+电脑上要做的给我过一遍 :: query :: :: -
+之前收藏那篇讲睡眠的文章在哪 :: query :: :: -
+等周律师的意见等几天了 :: query :: PER=周律师 :: -
+物业费是不是交过了 :: query :: PER=物业 :: -
+大扫除定的啥时候 :: query :: :: -
+十分钟能搞定的挑几个出来 :: query :: :: -
+春节前还有什么必须办的 :: query :: TIME=春节 :: -
+面试结果有信儿了吗 :: query :: :: -
+我记的那个服务器地址是啥 :: query :: :: -
+周四要交什么东西 :: query :: TIME=周四 :: -
+万达那次要取的衣服是哪天 :: query :: LOC=万达 :: -
+哪些是在等别人的 :: query :: :: -
+答应阿强的事我办了吗 :: query :: PER=阿强 :: -
+最近有什么值得追的动漫 :: query :: TIME=最近 :: -
+下午三点之后还有别的会吗 :: query :: TIME=下午三点 :: -
+导师回邮件了没啊 :: query :: PER=导师 :: -
+数一下本月做完的项目 :: query :: TIME=本月 :: -
+家里还有啥活没干 :: query :: LOC=家里 :: -
+样品厂家确认收货了吗 :: query :: PER=厂家 :: -
+房产证放哪儿了我记过吧 :: query :: :: -
+外婆生日是几号 :: query :: PER=外婆 :: -
+今天最重要的三件事是啥 :: query :: TIME=今天 :: -
+有点闲 找点不费脑子的做做 :: query :: :: -
+给设计提的修改意见她改好了没 :: query :: PER=设计 :: -
+明早要带什么去幼儿园 :: query :: TIME=明早;LOC=幼儿园 :: -
+那张高铁票订了吗我忘了 :: query :: :: -
+上个月交给法务的东西有回音没 :: query :: TIME=上个月;PER=法务 :: -
+我都让小吴跟进了哪些 :: query :: PER=小吴 :: -
+有啥适合一个人周末看的纪录片 :: query :: TIME=周末 :: -
+给姥姥寄的保健品签收了 :: done :: TITLE=给姥姥寄的保健品;PER=姥姥 :: -
+嗯 那个线上故障处理完了 :: done :: TITLE=线上故障 :: -
+护照照片拍好了 :: done :: TITLE=护照照片 :: -
+订外卖的事不用了 食堂开了 :: cancel :: TITLE=订外卖;LOC=食堂 :: -
+那个白皮书项目被叫停了 :: cancel :: TITLE=白皮书项目 :: -
+约中介看房取消 不租那边了 :: cancel :: TITLE=约中介看房;PER=中介 :: -
+把练字从待办里踢出去 :: cancel :: TITLE=练字 :: -
+明天不用送娃了学校放假 :: cancel :: TITLE=送娃;TIME=明天;PER=娃;LOC=学校 :: -
+周总说不用写可行性分析了 :: cancel :: TITLE=可行性分析;PER=周总 :: -
+腌腊肉算了今年不弄 :: cancel :: TITLE=腌腊肉;TIME=今年 :: -
+老客户回访那批先取消 :: cancel :: TITLE=老客户回访 :: -
+不办那张卡了 删 :: cancel :: TITLE=办那张卡 :: -
+科目三预约取消掉 :: cancel :: TITLE=科目三预约 :: -
+给大伟带特产这条不要了 他回来了 :: cancel :: TITLE=给大伟带特产;PER=大伟 :: -
+接口联调取消了后端方案变了 :: cancel :: TITLE=接口联调;PER=后端 :: -
+阳台种菜的想法拉倒吧 :: cancel :: TITLE=阳台种菜 :: -
+那场直播不播了 :: cancel :: TITLE=那场直播 :: -
+不用去派出所了线上就能办完 那条出门的删掉 :: cancel :: TITLE=去派出所;LOC=派出所 :: -
+撤掉给前台订鲜花的任务 :: cancel :: TITLE=给前台订鲜花;PER=前台 :: -
+和老同事约的咖啡对方放鸽子了 取消 :: cancel :: TITLE=和老同事约的咖啡;PER=老同事 :: -
+冬令营不给孩子报了 :: cancel :: TITLE=冬令营;PER=孩子 :: -
+机房巡检外包出去了 我这条删了吧 :: cancel :: TITLE=机房巡检;LOC=机房 :: -
+做蛋糕的计划取消直接买现成的 :: cancel :: TITLE=做蛋糕 :: -
+那个标书咱们不投了 :: cancel :: TITLE=那个标书 :: -
+还充电宝那条删掉 找不着人了就算了 :: cancel :: TITLE=还充电宝 :: -
+二楼的消防演练取消 :: cancel :: TITLE=消防演练;LOC=二楼 :: -
+晚上的游泳不游了感冒了 :: cancel :: TITLE=游泳;TIME=晚上 :: -
+不需要再跟进那个线索了 :: cancel :: TITLE=跟进那个线索 :: -
+退订杂志那个忽略掉 我决定继续订 :: cancel :: TITLE=退订杂志 :: -
+下午的下午茶别订了 人都不在 :: cancel :: TITLE=下午茶;TIME=下午 :: -
+给奶奶缝扣子那个不用了 我妈缝好了 :: cancel :: TITLE=给奶奶缝扣子;PER=奶奶;PER=我妈 :: -
+老板把专利申请那事取消了 :: cancel :: TITLE=专利申请;PER=老板 :: -
+周六的义工活动我撤了 :: cancel :: TITLE=义工活动;TIME=周六 :: -
+菜市场不去了 冰箱还满着 :: cancel :: TITLE=菜市场;LOC=菜市场 :: -
+换工位的申请撤回吧 :: cancel :: TITLE=换工位的申请 :: -
+把评估会挪到节后第一天 :: reschedule :: TITLE=评估会;TIME=节后第一天 :: -
+老爸复诊改到十二号了 :: reschedule :: TITLE=老爸复诊;TIME=十二号;PER=老爸 :: -
+发周刊的日子换成每周四 :: reschedule :: TITLE=发周刊;TIME=每周四 :: -
+那个原型晚两天交 帮我顺延 :: reschedule :: TITLE=那个原型;TIME=晚两天 :: -
+健身私教约到周日十点了原来那个时间不行 :: reschedule :: TITLE=健身私教;TIME=周日十点 :: -
+寄年货推到二十号 :: reschedule :: TITLE=寄年货;TIME=二十号 :: -
+把跟市场部对需求提前到上午 :: reschedule :: TITLE=跟市场部对需求;TIME=上午;PER=市场部 :: -
+银行开户改下周去 :: reschedule :: TITLE=银行开户;TIME=下周;LOC=银行 :: -
+吃药提醒改到早上七点 :: reschedule :: TITLE=吃药;TIME=早上七点 :: -
+代码冻结时间延后到周三中午 :: reschedule :: TITLE=代码冻结;TIME=周三中午 :: -
+跟阿哲打球改下回 就下周六吧 :: reschedule :: TITLE=跟阿哲打球;TIME=下周六;PER=阿哲 :: -
+晒被子今天下雨挪明天 :: reschedule :: TITLE=晒被子;TIME=明天 :: -
+产品发布会延期到四月 :: reschedule :: TITLE=产品发布会;TIME=四月 :: -
+给车年检换个日子 三月二号 :: reschedule :: TITLE=给车年检;TIME=三月二号 :: -
+述职ppt的截止改成周一了 :: reschedule :: TITLE=述职ppt;TIME=周一 :: -
+约的摄影师改到下午四点半 :: reschedule :: TITLE=约的摄影师;TIME=下午四点半;PER=摄影师 :: -
+洗牙往后放放放到三月吧 :: reschedule :: TITLE=洗牙;TIME=三月 :: -
+客户回访从周二调到周四 :: reschedule :: TITLE=客户回访;TIME=周二;TIME=周四;PER=客户 :: -
+我要把交作业的提醒往前调到晚上九点 :: reschedule :: TITLE=交作业;TIME=晚上九点 :: -
+搬工位推迟到周五下午两点 :: reschedule :: TITLE=搬工位;TIME=周五下午两点 :: -
+和房产中介见面换到万达门口 时间改六点 :: reschedule :: TITLE=和房产中介见面;TIME=六点;PER=房产中介;LOC=万达门口 :: -
+盘点仓库延到月中 :: reschedule :: TITLE=盘点仓库;TIME=月中 :: -
+取眼镜改后天吧 :: reschedule :: TITLE=取眼镜;TIME=后天 :: -
+季度会议从线下3楼改到周三开 :: reschedule :: TITLE=季度会议;TIME=周三;LOC=3楼 :: -
+给狗打针那个推一个星期 :: reschedule :: TITLE=给狗打针;TIME=推一个星期 :: -
+郑总的拜访提前到明天下午两点 :: reschedule :: TITLE=郑总的拜访;TIME=明天下午两点;PER=郑总 :: -
+做账的事挪到下月初 :: reschedule :: TITLE=做账;TIME=下月初 :: -
+我手头还有几个没关的bug :: query :: :: -
+跟郑总约的拜访定在哪天了 :: query :: PER=郑总 :: -
+现在下班前还能做完啥 :: query :: TIME=下班前 :: -
+姥姥收到东西了吗 :: query :: PER=姥姥 :: -
+明天去医院挂的几点的号 :: query :: TIME=明天;LOC=医院 :: -
+给我列下所有跟装修有关的 :: query :: :: -
+这两天有什么不能忘的 :: query :: TIME=这两天 :: -
+中介那边有没有新房源的消息 :: query :: PER=中介 :: -
+推荐几本适合睡前翻翻的书 :: query :: TIME=睡前 :: -
+大刘欠我的那个文档给了没 :: query :: PER=大刘 :: -

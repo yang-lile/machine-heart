@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>录入模型试用</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f6f4; --card: #fff; --fg: #1c1c1a; --dim: #6d6d68; --line: #e3e3de; --accent: #2f6f4f; --warn: #b4530a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #20201e; --fg: #ecece8; --dim: #9a9a94; --line: #33332f; --accent: #6fc49a; --warn: #f0a35a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px 14px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--fg); font: 16px/1.5 -apple-system, "PingFang SC", "Noto Sans SC", system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  .dim { color: var(--dim); font-size: 13px; }
+  textarea { width: 100%; min-height: 84px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font: inherit; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  button, select { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; padding: 9px 12px; }
+  button.go { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 9px 22px; }
+  @media (prefers-color-scheme: dark) { button.go { color: #10221a; } }
+  button:disabled { opacity: .5; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; -webkit-overflow-scrolling: touch; }
+  .chips button { white-space: nowrap; font-size: 13px; padding: 6px 10px; flex: none; }
+  #status { margin-top: 10px; min-height: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+  .card h2 { font-size: 17px; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); margin-right: 6px; vertical-align: 2px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+  dt { color: var(--dim); white-space: nowrap; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .trail { margin-top: 8px; font-size: 13px; color: var(--dim); }
+  .warn { margin-top: 8px; font-size: 13px; color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <h1>录入模型试用</h1>
+  <div class="dim">模型在这台设备的浏览器里运行，输入的内容不会发到任何地方。</div>
+  <textarea id="text" placeholder="随便写一句，比如：明天下午三点跟张总过预算，顺便把周报交了"></textarea>
+  <div class="row">
+    <button class="go" id="go" disabled>分析</button>
+    <select id="model" aria-label="模型">
+      <option value="model.int8.onnx">量化版 9 MB</option>
+      <option value="model.onnx">原版 35 MB</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="dim" id="status">正在加载…</div>
+  <div id="out"></div>
+</main>
+<script type="module">
+import * as ort from "./ort/ort.wasm.min.mjs";
+import { analyze, makeRunner } from "./intake.js";
+
+const EXAMPLES = ["明天下午三点跟张总过一下Q1预算", "买牛奶，取快递，给妈妈打电话", "周五前把竞品分析写完，老板催了", "设计稿已经催过小周了，她说周五给", "周报已经发了", "周会改到明天上午十点", "公司wifi密码是 abcd1234", "以后有机会想学一下冲浪", "今天还有啥要做的"];
+const BUCKET = { next: "执行清单", calendar: "日历", waiting: "等待", project: "项目", someday: "将来也许", reference: "资料", trash: "回收箱" };
+const INTENT = { add: "新增", done: "完成", cancel: "取消", reschedule: "改期", query: "提问", mark: "收藏" };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+ort.env.wasm.wasmPaths = new URL("./ort/", location.href).href;
+ort.env.wasm.numThreads = 1;
+let vocab, run;
+
+async function loadModel() {
+  $("go").disabled = true;
+  $("status").textContent = "正在加载模型…";
+  const t0 = performance.now();
+  try {
+    vocab ??= new Map((await (await fetch("./model/vocab.json")).json()).map((t, i) => [t, i]));
+    const session = await ort.InferenceSession.create("./model/" + $("model").value, { executionProviders: ["wasm"] });
+    run = makeRunner(ort, session);
+    await analyze("预热一下", vocab, run);
+    $("status").textContent = `模型已就绪（加载 ${Math.round(performance.now() - t0)} 毫秒）`;
+    $("go").disabled = false;
+  } catch (e) {
+    $("status").textContent = "模型加载失败：" + (e?.message || e);
+  }
+}
+
+async function go() {
+  const text = $("text").value.trim();
+  if (!text || !run) return;
+  const t0 = performance.now();
+  let items;
+  try {
+    items = await analyze(text, vocab, run);
+  } catch (e) {
+    $("status").textContent = "分析失败：" + (e?.message || e);
+    return;
+  }
+  const ms = performance.now() - t0;
+  $("status").textContent = `${items.length} 件事，用时 ${ms < 10 ? ms.toFixed(1) : Math.round(ms)} 毫秒`;
+  const out = $("out");
+  out.replaceChildren();
+  for (const it of items) {
+    const card = el("div", "card");
+    const h = el("h2");
+    h.append(el("span", "tag", INTENT[it.意图] + (it.分区 ? " → " + (BUCKET[it.分区] || it.分区) : "")), it.标题);
+    card.append(h);
+    const dl = el("dl");
+    for (const [k, v] of Object.entries(it)) {
+      if (["原话", "意图", "标题", "分区", "依据", "提示", "收藏"].includes(k)) continue;
+      dl.append(el("dt", null, k), el("dd", null, typeof v === "string" ? v.replace("T", " ") : String(v)));
+    }
+    if (items.length > 1) dl.append(el("dt", null, "原话"), el("dd", null, it.原话));
+    card.append(dl);
+    if (it.依据) card.append(el("div", "trail", it.依据.join("；")));
+    if (it.提示) card.append(el("div", "warn", it.提示));
+    out.append(card);
+  }
+}
+
+for (const ex of EXAMPLES) {
+  const b = el("button", null, ex);
+  b.onclick = () => { $("text").value = ex; go(); };
+  $("chips").append(b);
+}
+$("go").onclick = go;
+$("model").onchange = loadModel;
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) go(); });
+const q = new URLSearchParams(location.search).get("q"); // ?q=一句话：打开就分析，方便分享和自测
+if (q) $("text").value = q;
+loadModel().then(() => q && go());
+</script>
+</body>
+</html>

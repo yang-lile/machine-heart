@@ -1,0 +1,330 @@
+记一下家里wifi密码是maomi2019 :: add a=reference :: :: -
+我妈对青霉素过敏 :: add a=reference :: PER=我妈 :: -
+车停在地下二层C区087 :: add a=reference :: LOC=地下二层C区087 :: -
+燃气户号 3200 5581 764 :: add a=reference :: :: -
+客厅窗帘宽三米二高两米七 :: add a=reference :: :: -
+老周不吃香菜 :: add a=reference :: PER=老周 :: -
+记下来，公司发票抬头要带括号里的深圳两个字 :: add a=reference :: :: -
+门禁卡丢了补办要交五十块 :: add a=reference :: :: -
+房东电话13800471265 :: add a=reference :: PER=房东 :: -
+备用钥匙放在玄关鞋柜第二层 :: add a=reference :: LOC=玄关鞋柜第二层 :: -
+我的鞋码是42.5，耐克要买43 :: add a=reference :: :: -
+会上定了，新版本先不做深色模式 :: add a=reference :: :: -
+报销超过两千要部门总监签字 :: add a=reference :: PER=部门总监 :: -
+小雨喜欢喝少糖的乌龙奶茶 :: add a=reference :: PER=小雨 :: -
+体检报告说尿酸有点高 四百八 :: add a=reference :: :: -
+打胎压 前轮2.3后轮2.5 :: add a=reference :: :: -
+爸的降压药是缬沙坦 一天一片 :: add a=reference :: PER=爸 :: -
+宽带账号是sz07558841 :: add a=reference :: :: -
+记一下 快递柜在小区北门左手边 :: add a=reference :: LOC=小区北门 :: -
+陈工说接口超时时间默认是十五秒 :: add a=reference :: PER=陈工 :: -
+净水器滤芯型号 RO-75G 三代 :: add a=reference :: :: -
+咱家电表在一楼楼梯间最右边那个 :: add a=reference :: LOC=一楼楼梯间 :: -
+行李箱密码 047 :: add a=reference :: :: -
+王总习惯早上看邮件，下午基本不回 :: add a=reference :: PER=王总 :: -
+幼儿园规定接孩子要带接送卡 没卡不放人 :: add a=reference :: LOC=幼儿园 :: -
+主卧床垫尺寸一米八乘两米 厚度22公分 :: add a=reference :: :: -
+社保卡密码改成了跟手机尾号一样 :: add a=reference :: :: -
+李阿姨家住7栋1102 :: add a=reference :: PER=李阿姨;LOC=7栋1102 :: -
+最后决定团建不去清远了改在本地 :: add a=reference :: LOC=清远 :: -
+服务器跳板机端口是2222不是22 :: add a=reference :: :: -
+猫上次打疫苗是在瑞鹏宠物医院 打的三联 :: add a=reference :: LOC=瑞鹏宠物医院 :: -
+物业费每平米两块八 :: add a=reference :: :: -
+记一下我的护照号E58214097 :: add a=reference :: :: -
+客户那边对接人换成刘敏了 :: add a=reference :: PER=客户;PER=刘敏 :: -
+热水器型号是JSQ30-16 出故障代码E1是打不着火 :: add a=reference :: :: -
+健身房储物柜我常用37号 :: add a=reference :: LOC=健身房 :: -
+外婆生日是农历八月初六 :: add a=reference :: PER=外婆 :: -
+公司打印机默认黑白 彩打要找行政开权限 :: add a=reference :: PER=行政;LOC=公司 :: -
+孙医生只有周二周四出门诊 :: add a=reference :: PER=孙医生 :: -
+淘宝那个退货地址是杭州市余杭区文一西路998号 :: add a=reference :: LOC=杭州市余杭区文一西路998号 :: -
+我们组的周报模板在共享盘的项目管理文件夹里 :: add a=reference :: LOC=共享盘的项目管理文件夹 :: -
+小张对花生过敏，订餐的时候注意下 :: add a=reference :: PER=小张 :: -
+车险是平安的 保单号PDAA2026440300 :: add a=reference :: :: -
+阳台晾衣杆长2米4 :: add a=reference :: :: -
+房贷扣款日是每月18号 扣招行那张卡 :: add a=reference :: :: -
+吴老师说孩子数学主要是应用题审题不仔细 :: add a=reference :: PER=吴老师;PER=孩子 :: -
+路由器后台地址192.168.31.1 :: add a=reference :: :: -
+结论是卡顿是图片缓存没释放导致的 :: add a=reference :: :: -
+健康证有效期一年 到期要重新体检 :: add a=reference :: :: -
+老婆戒指戴11号 :: add a=reference :: PER=老婆 :: -
+会议室投影的遥控器在前台抽屉 :: add a=reference :: PER=前台;LOC=前台抽屉 :: -
+牙医说左下那颗智齿暂时不用拔 :: add a=reference :: PER=牙医 :: -
+加班餐标是每人三十五 :: add a=reference :: :: -
+赵姐家的狗怕打雷 寄养的时候要说一声 :: add a=reference :: PER=赵姐 :: -
+我血型是O型RH阳性 :: add a=reference :: :: -
+取车码 7731 :: add a=reference :: :: -
+爸妈那边社区医院周末上午也能开药 :: add a=reference :: PER=爸妈;LOC=社区医院 :: -
+合同约定尾款验收后三十天内付清 :: add a=reference :: :: -
+洗衣机排水管口径是4厘米 :: add a=reference :: :: -
+阿强现在跳槽去了一家做储能的公司 :: add a=reference :: PER=阿强 :: -
+记个事 电梯坏了打96333 :: add a=reference :: :: -
+我们定下来装修风格走原木风 不做吊顶 :: add a=reference :: :: -
+学校南门周一到周五不让停车 :: add a=reference :: LOC=学校南门 :: -
+郑经理不喜欢PPT里放动画 :: add a=reference :: PER=郑经理 :: -
+冰箱嵌入位置宽68深65高185 :: add a=reference :: :: -
+上次剪头发找的是Tony三号 剪得不错 :: add a=reference :: PER=Tony三号 :: -
+公积金账号后六位是402913 :: add a=reference :: :: -
+儿子现在身高一米二三 体重二十四公斤 :: add a=reference :: PER=儿子 :: -
+楼下修鞋的师傅只收现金 :: add a=reference :: PER=修鞋的师傅;LOC=楼下 :: -
+VPN连不上就换节点三，IT的小何说的 :: add a=reference :: PER=IT的小何 :: -
+相机电池型号NP-FZ100 :: add a=reference :: :: -
+我丈母娘晕车，出门尽量坐高铁 :: add a=reference :: PER=我丈母娘 :: -
+图书馆一次最多借十本 期限一个月 :: add a=reference :: LOC=图书馆 :: -
+蓝牙门锁管理员密码889900# :: add a=reference :: :: -
+驾照分还剩九分 :: add a=reference :: :: -
+机房钥匙在老黄手里 :: add a=reference :: PER=老黄;LOC=机房 :: -
+空调遥控器用两节七号电池 :: add a=reference :: :: -
+民宿老板说寒假期间要提前两周订房 :: add a=reference :: PER=民宿老板 :: -
+记一下，测试环境数据库每天凌晨三点会重置 :: add a=reference :: :: -
+大伯住院在市二院住院部12楼 :: add a=reference :: PER=大伯;LOC=市二院住院部12楼 :: -
+闺蜜喜欢的香水是祖马龙蓝风铃 :: add a=reference :: PER=闺蜜 :: -
+投标保证金是合同额的百分之二 :: add a=reference :: :: -
+垃圾分类点晚上九点以后就锁了 :: add a=reference :: LOC=垃圾分类点 :: -
+我们小区充电桩在西门那排车位 :: add a=reference :: LOC=西门那排车位 :: -
+书房那盏灯是E14的小螺口 :: add a=reference :: LOC=书房 :: -
+财务说差旅住宿一线城市上限六百 :: add a=reference :: PER=财务 :: -
+phone backup的密码是跟iCloud不一样的那个旧密码 :: add a=reference :: :: -
+狗粮现在换成低敏的鸭肉味了 原来那款它拉肚子 :: add a=reference :: :: -
+高铁从深圳北到长沙南大概三小时 :: add a=reference :: LOC=深圳北;LOC=长沙南 :: -
+何总的助理叫小苏 微信名是一颗柠檬 :: add a=reference :: PER=何总;PER=小苏 :: -
+窗户纱网尺寸 85乘140 一共四扇 :: add a=reference :: :: -
+上回那家修手机的在华强北赛格二楼 换屏三百八 :: add a=reference :: LOC=华强北赛格二楼 :: -
+侄女今年上小学三年级了 :: add a=reference :: PER=侄女 :: -
+打卡弹性到九点半 超过算迟到 :: add a=reference :: :: -
+爷爷的医保卡在我书桌左边抽屉 :: add a=reference :: PER=爷爷;LOC=我书桌左边抽屉 :: -
+决定了，年会节目报合唱 不报小品 :: add a=reference :: :: -
+扫地机器人边刷型号是S7通用款 :: add a=reference :: :: -
+林律师建议先发函再起诉 :: add a=reference :: PER=林律师 :: -
+机票订单号TK93827156 :: add a=reference :: :: -
+潘潘对猫毛过敏 来家里得提前吸尘 :: add a=reference :: PER=潘潘;LOC=家里 :: -
+仓库盘点规则是先进先出 过期品单独放红色筐 :: add a=reference :: LOC=仓库 :: -
+表哥在东莞的新地址是南城街道鸿福路66号 :: add a=reference :: PER=表哥;LOC=东莞;LOC=南城街道鸿福路66号 :: -
+游泳馆进场要戴泳帽 可以现场买 :: add a=reference :: LOC=游泳馆 :: -
+我的工号是10428 :: add a=reference :: :: -
+甲方明确说logo不能用渐变色 :: add a=reference :: PER=甲方 :: -
+以后想学一下做陶艺 :: add a=someday :: :: -
+有空了把阳台弄成个小花园 :: add a=someday :: :: -
+哪天去爬一次泰山看日出 :: add a=someday :: LOC=泰山 :: -
+一直想养只柴犬 :: add a=someday :: :: -
+将来也许可以开个小书店 :: add a=someday :: :: -
+等退休了想去大理住半年 :: add a=someday :: LOC=大理 :: -
+说不定哪天可以试试潜水 :: add a=someday :: :: -
+有机会带我爸去看一次天安门升旗 :: add a=someday :: PER=我爸;LOC=天安门 :: -
+想过要不要学个吉他 再说吧 :: add a=someday :: :: -
+要是以后有钱了换个带院子的房子 :: add a=someday :: :: -
+什么时候闲下来把老照片整理成相册 :: add a=someday :: :: -
+梦想是去冰岛看极光 :: add a=someday :: LOC=冰岛 :: -
+以后有时间可以研究研究咖啡拉花 :: add a=someday :: :: -
+哪天心血来潮去剪个短发 :: add a=someday :: :: -
+也许可以跟大刘合伙搞个露营地 只是想想 :: add a=someday :: PER=大刘 :: -
+改天有兴致了自己烤一回欧包 :: add a=someday :: :: -
+一直惦记着骑行一次川藏线 :: add a=someday :: LOC=川藏线 :: -
+将来想给自己做个个人网站 不急着弄 :: add a=someday :: :: -
+有生之年想跑一回全马 :: add a=someday :: :: -
+等孩子大点儿全家去趟新疆自驾 :: add a=someday :: PER=孩子;LOC=新疆 :: -
+有朝一日写本小说玩玩 :: add a=someday :: :: -
+想哪天去景德镇待几天 :: add a=someday :: LOC=景德镇 :: -
+以后或许考虑买台房车 :: add a=someday :: :: -
+空下来的话学学手冲 :: add a=someday :: :: -
+突然想以后在老家盖个小木屋 :: add a=someday :: LOC=老家 :: -
+要是哪年假多，去南美转一圈 :: add a=someday :: LOC=南美 :: -
+有空想试试自己做香薰蜡烛 :: add a=someday :: :: -
+好想有一天能弹一首完整的钢琴曲啊 :: add a=someday :: :: -
+以后有条件了资助一个山区学生 :: add a=someday :: :: -
+或许哪天可以去做做义工 :: add a=someday :: :: -
+等不忙了跟老同学们搞个聚会吧 还没影的事 :: add a=someday :: PER=老同学们 :: -
+心里一直想去看一次现场的F1 :: add a=someday :: :: -
+改天考虑考虑要不要纹个身 :: add a=someday :: :: -
+以后想带外婆坐一次飞机 :: add a=someday :: PER=外婆 :: -
+可能将来会想读个在职研究生 现在只是想想 :: add a=someday :: :: -
+哪天把家里那面墙刷成墨绿色也不错 :: add a=someday :: :: -
+有机会想学冲浪 去万宁那种地方 :: add a=someday :: LOC=万宁 :: -
+我想着以后搞个鱼缸养点灯科鱼 :: add a=someday :: :: -
+什么时候能去京都看一回红叶就好了 :: add a=someday :: LOC=京都 :: -
+闲了可以玩玩天文望远镜 :: add a=someday :: :: -
+等以后攒够了给爸妈换辆车 :: add a=someday :: PER=爸妈 :: -
+有天想尝试一下脱口秀开放麦 :: add a=someday :: :: -
+将来说不定自己酿点梅子酒 :: add a=someday :: :: -
+想法而已：以后把通勤改成骑车 :: add a=someday :: :: -
+要不哪天去体验下滑翔伞 :: add a=someday :: :: -
+有精力了想把高中那套漫画补齐 :: add a=someday :: :: -
+以后想学手语 感觉挺有意思 :: add a=someday :: :: -
+哪个长假可以考虑去敦煌 :: add a=someday :: LOC=敦煌 :: -
+总有一天要把魔方练到一分钟以内 :: add a=someday :: :: -
+寻思着将来去成都开个小面馆 :: add a=someday :: LOC=成都 :: -
+有闲心的时候研究下家里的族谱 :: add a=someday :: :: -
+等天气好又有空 也许去海边露营一晚 :: add a=someday :: LOC=海边 :: -
+挺想哪天跟阿May去学跳swing舞 :: add a=someday :: PER=阿May :: -
+退休后的愿望是种一院子月季 :: add a=someday :: :: -
+以后有兴趣可以看看怎么做独立游戏 :: add a=someday :: :: -
+想象过去草原上骑几天马 有机会再说 :: add a=someday :: LOC=草原 :: -
+什么时候也去试一次断食营 没想好 :: add a=someday :: :: -
+将来换工作的话想试试做产品经理 随便想想 :: add a=someday :: :: -
+以后家里宽敞了添个投影仪 :: add a=someday :: :: -
+哪天有空给奶奶拍个口述家史的视频 :: add a=someday :: PER=奶奶 :: -
+一直有个念头想去南极 :: add a=someday :: LOC=南极 :: -
+等手头宽裕了报个帆船体验课玩 :: add a=someday :: :: -
+有朝一日想把方言故事录下来 :: add a=someday :: :: -
+也许明年以后可以考个潜水证 不一定 :: add a=someday :: :: -
+想着有空复刻一下小时候吃的那种麦芽糖 :: add a=someday :: :: -
+老了想和老伴环游中国 :: add a=someday :: PER=老伴;LOC=中国 :: -
+啥时候学个木工自己打张桌子 :: add a=someday :: :: -
+要是哪天不上班了就去当民宿管家体验体验 :: add a=someday :: :: -
+以后想试着画画水彩 :: add a=someday :: :: -
+有缘的话去西藏走一趟 :: add a=someday :: LOC=西藏 :: -
+偶尔会想要不要搬去珠海生活 :: add a=someday :: LOC=珠海 :: -
+将来有机会和表妹一起开个甜品工作室 :: add a=someday :: PER=表妹 :: -
+哪天想尝尝自己种的番茄 在阳台搞几盆 :: add a=someday :: LOC=阳台 :: -
+长远看想做个播客 暂时不动 :: add a=someday :: :: -
+闲到发慌的时候可以学学围棋 :: add a=someday :: :: -
+mark一下 漫长的季节 :: mark a=someday :: :: -
+收藏 https://www.bilibili.com/video/BV1xK411c7Ws :: mark a=someday :: :: -
+想看奥本海默 :: mark a=someday :: :: -
+置身事内 :: mark a=someday :: :: -
+稍后看 https://mp.weixin.qq.com/s/Qm8vTz3kLp :: mark a=someday :: :: -
+存一下楼下那家潮汕牛肉火锅 :: mark a=someday :: :: -
+黑镜第七季待看 :: mark a=someday :: :: -
+https://zhuanlan.zhihu.com/p/662810447 :: mark a=someday :: :: -
+回头看看罗翔那期讲正当防卫的视频 :: mark a=someday :: PER=罗翔 :: -
+小吴推荐的播客《随机波动》收藏了 :: mark a=someday :: PER=小吴 :: -
+机器人之梦 :: mark a=someday :: :: -
+mark 这个 https://github.com/flutter/samples :: mark a=someday :: :: -
+阿哲说的那本《悉达多》想读一下 :: mark a=someday :: PER=阿哲 :: -
+存个链接 https://www.ruanyifeng.com/blog/2026/11/weekly.html :: mark a=someday :: :: -
+收藏一下大梅沙附近那个书店咖啡馆 :: mark a=someday :: :: -
+葬送的芙莉莲 想补 :: mark a=someday :: :: -
+https://youtu.be/dQ7kPz1mXa4 :: mark a=someday :: :: -
+待看清单加一个 坠落的审判 :: mark a=someday :: :: -
+同事安利的美剧The Bear先mark :: mark a=someday :: PER=同事 :: -
+收藏这篇讲睡眠的长文 https://www.guokr.com/article/468812 :: mark a=someday :: :: -
+《长安的荔枝》 :: mark a=someday :: :: -
+想看看那个叫故事FM的节目 :: mark a=someday :: :: -
+稍后读 https://news.ycombinator.com/item?id=41872205 :: mark a=someday :: :: -
+mark下 重庆森林 一直没看 :: mark a=someday :: :: -
+表姐发的那个减脂餐视频存起来 :: mark a=someday :: PER=表姐 :: -
+https://xhslink.com/a/9fKd2LmQ :: mark a=someday :: :: -
+纳瓦尔宝典 加到书单 :: mark a=someday :: :: -
+宫崎骏的新片想看 :: mark a=someday :: PER=宫崎骏 :: -
+收藏个店 阿嬷手作芋圆 :: mark a=someday :: :: -
+热辣滚烫回头补一下 :: mark a=someday :: :: -
+这个链接帮我存着 https://www.zcool.com.cn/work/ZNjk3MTI4.html :: mark a=someday :: :: -
+老胡说好看的纪录片《人生一串》 mark :: mark a=someday :: PER=老胡 :: -
+怪奇物语最后一季 :: mark a=someday :: :: -
+想读刘震云的一句顶一万句 :: mark a=someday :: PER=刘震云 :: -
+https://36kr.com/p/3052217760 稍后看 :: mark a=someday :: :: -
+收藏一下那个教拉伸的up主合集 :: mark a=someday :: :: -
+mark一个综艺 再见爱人 :: mark a=someday :: :: -
+周末想看的电影 好东西 :: mark a=someday :: :: -
+存一下这家修图工具网站 https://photopea.com :: mark a=someday :: :: -
+《也许你该找个人聊聊》待读 :: mark a=someday :: :: -
+娜娜说新开的那家云南菜叫山野集 存一下 :: mark a=someday :: PER=娜娜 :: -
+繁花 :: mark a=someday :: :: -
+https://v.douyin.com/iRk7xPqs/ :: mark a=someday :: :: -
+收藏 半小时讲清楚复利的那个视频 :: mark a=someday :: :: -
+三体动画版有空瞄一眼 先收藏 :: mark a=someday :: :: -
+mark https://www.figma.com/community/file/1035203688168086460 :: mark a=someday :: :: -
+领导转的那篇管理学文章先收着 回头看 :: mark a=someday :: PER=领导 :: -
+想看 周处除三害 :: mark a=someday :: :: -
+书名记到想看里：枪炮病菌与钢铁 :: mark a=someday :: :: -
+播客忽左忽右讲丝绸之路那期 稍后听 存一下 :: mark a=someday :: :: -
+https://www.douban.com/note/853201177/ :: mark a=someday :: :: -
+收藏夹加一个 南头古城里的黑胶唱片店 :: mark a=someday :: :: -
+Arcane第二季 mark :: mark a=someday :: :: -
+老婆想看的那部泰剧天才枪手剧版 先收藏 :: mark a=someday :: PER=老婆 :: -
+稍后看看这个rust教程 https://course.rs/about-book.html :: mark a=someday :: :: -
+额尔古纳河右岸 :: mark a=someday :: :: -
+存下来 https://www.xiaoyuzhoufm.com/episode/65a1f0c2e4b0 :: mark a=someday :: :: -
+那个叫深夜食堂的漫画也想看 :: mark a=someday :: :: -
+mark 沙丘2 :: mark a=someday :: :: -
+大鹏发我的露营装备测评视频收藏下 :: mark a=someday :: PER=大鹏 :: -
+https://medium.com/@dev/state-management-in-2026-4f1a9c :: mark a=someday :: :: -
+《我的解放日志》加入待看 :: mark a=someday :: :: -
+收藏一家宝安的猫咖 叫打盹儿 :: mark a=someday :: :: -
+想看一下史铁生的我与地坛 :: mark a=someday :: PER=史铁生 :: -
+https://www.thepaper.cn/newsDetail_forward_29384412 存一下 :: mark a=someday :: :: -
+间谍过家家剧场版回头看 :: mark a=someday :: :: -
+健身教练推的那个跟练视频 mark住 :: mark a=someday :: PER=健身教练 :: -
+当尼采哭泣 :: mark a=someday :: :: -
+这个开源项目先star一下收藏 https://gitee.com/openkit/nano-editor :: mark a=someday :: :: -
+待看：地球脉动第三季 :: mark a=someday :: :: -
+蛋仔说的那家煲仔饭叫什么来着 强记 收藏一下 :: mark a=someday :: PER=蛋仔 :: -
+爱情神话 想二刷 先放收藏 :: mark a=someday :: :: -
+稍后看 一个讲宋朝人怎么过冬的专栏 :: mark a=someday :: :: -
+https://sspai.com/post/94217 :: mark a=someday :: :: -
+mark下这个手账排版的帖子 https://www.pinterest.com/pin/774124 :: mark a=someday :: :: -
+楼上邻居姓冯 在气象局上班 :: add a=reference :: PER=楼上邻居;LOC=气象局 :: -
+记一下 干洗店会员卡里还剩两百三 :: add a=reference :: LOC=干洗店 :: -
+打印证件照要蓝底两寸 :: add a=reference :: :: -
+袁总说预算砍到十二万封顶 :: add a=reference :: PER=袁总 :: -
+车位月租四百五 找保安亭登记 :: add a=reference :: LOC=保安亭 :: -
+以后想把客厅改成能看电影的那种 :: add a=someday :: :: -
+有空了想去摸索一下胶片摄影 :: add a=someday :: :: -
+哪天想试试一个人去看场演唱会 :: add a=someday :: :: -
+将来也许给家里装个地暖 :: add a=someday :: :: -
+一直想学游蝶泳 :: add a=someday :: :: -
+也许可以把阳台封起来做个小书房 只是个念头 :: add a=someday :: LOC=阳台 :: -
+等有闲了去福建看土楼 :: add a=someday :: LOC=福建 :: -
+想着哪年带妈妈去趟苏州园林 :: add a=someday :: PER=妈妈;LOC=苏州园林 :: -
+以后有机会想养一缸睡莲 :: add a=someday :: :: -
+什么时候心情好了学着自己做寿司 :: add a=someday :: :: -
+幻想过开个宠物寄养店 :: add a=someday :: :: -
+有天要是能去现场看场世界杯就好了 :: add a=someday :: :: -
+不着急，以后可以琢磨下做个记账小工具 :: add a=someday :: :: -
+改天想研究研究怎么堆肥 :: add a=someday :: :: -
+想跟阿杰哪天去徒步武功山 还没定 :: add a=someday :: PER=阿杰;LOC=武功山 :: -
+老了以后回村里种地也挺好 :: add a=someday :: LOC=村里 :: -
+哪天来一场说走就走的绿皮火车之旅 :: add a=someday :: :: -
+有余力的话想考个调酒师证玩玩 :: add a=someday :: :: -
+以后想收集一套各地的冰箱贴 :: add a=someday :: :: -
+将来装修的话想整一面照片墙 :: add a=someday :: :: -
+突然好想以后学打鼓 :: add a=someday :: :: -
+等娃上大学了我俩去欧洲晃一个月 :: add a=someday :: PER=娃;LOC=欧洲 :: -
+闲下来可以试着写写毛笔字 :: add a=someday :: :: -
+或许有一天会想搬回长沙 :: add a=someday :: LOC=长沙 :: -
+有机会尝试下冰浴 先放脑子里 :: add a=someday :: :: -
+哪天把旧牛仔裤改成个包应该挺好玩 :: add a=someday :: :: -
+一直幻想自己能拍部短片 :: add a=someday :: :: -
+要是以后时间自由了想去海岛当潜水教练 :: add a=someday :: LOC=海岛 :: -
+抽空的话 也许学学看盘 不一定搞 :: add a=someday :: :: -
+想以后每年去一个没去过的城市 :: add a=someday :: :: -
+来年要是有闲钱可以考虑换个升降桌 :: add a=someday :: :: -
+说起来一直想去听一回昆曲 :: add a=someday :: :: -
+哪天兴起了自己组装一台键盘 :: add a=someday :: :: -
+以后想到山里住几天不带手机 :: add a=someday :: LOC=山里 :: -
+有空想给狗子做个小木屋 只是想想啊 :: add a=someday :: :: -
+mark 电影 好想好想谈恋爱 :: mark a=someday :: :: -
+《活着为了讲述》 想读 :: mark a=someday :: :: -
+稍后看 https://www.infoq.cn/article/k8s-cost-guide :: mark a=someday :: :: -
+收藏下南山那家叫老地方的烧鸟店 :: mark a=someday :: :: -
+铃芽之旅 :: mark a=someday :: :: -
+https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk :: mark a=someday :: :: -
+存一下李娟的《我的阿勒泰》 :: mark a=someday :: PER=李娟 :: -
+人类简史 待看 :: mark a=someday :: :: -
+这视频回头看 https://www.ixigua.com/7351902264 :: mark a=someday :: :: -
+mark一下阿凡达第三部 :: mark a=someday :: :: -
+收藏 独居生活改造的那个帖子 :: mark a=someday :: :: -
+小美推荐的韩剧黑暗荣耀 加待看 :: mark a=someday :: PER=小美 :: -
+https://www.woshipm.com/pd/6120455.html 收藏 :: mark a=someday :: :: -
+想看话剧《恋爱的犀牛》 :: mark a=someday :: :: -
+太白金星有点烦 这书记一下想看 :: mark a=someday :: :: -
+mark住这个做饭博主 王刚 :: mark a=someday :: PER=王刚 :: -
+https://arxiv.org/abs/2411.04872 :: mark a=someday :: :: -
+毛姆的月亮与六便士 存着以后看 :: mark a=someday :: PER=毛姆 :: -
+顺手收藏个网站 https://excalidraw.com :: mark a=someday :: :: -
+庆余年第二季还没看 先mark :: mark a=someday :: :: -
+师兄发的论文链接存一下 https://dl.acm.org/doi/10.1145/3613904 :: mark a=someday :: PER=师兄 :: -
+想看：完美的日子 :: mark a=someday :: :: -
+收藏一个手冲咖啡入门视频 回头学 :: mark a=someday :: :: -
+蛤蟆先生去看心理医生 :: mark a=someday :: :: -
+稍后看下少数派那篇讲备份方案的 :: mark a=someday :: :: -
+https://www.xiaohongshu.com/explore/66b2a9f1000000001e01 :: mark a=someday :: :: -
+mark一家店 胖哥俩肉蟹煲旁边新开的糖水铺 :: mark a=someday :: :: -
+一部老片 饮食男女 收藏 :: mark a=someday :: :: -
+听说《声东击西》挺好 存一下等通勤听 :: mark a=someday :: :: -
+https://juejin.cn/post/7445091237781 回头看 :: mark a=someday :: :: -
+我舅说的那个抗战纪录片 先收藏着 :: mark a=someday :: PER=我舅 :: -
+头脑特工队2 :: mark a=someday :: :: -
+把万历十五年加进想看 :: mark a=someday :: :: -
+收藏 那个讲城市排水系统的科普长图 :: mark a=someday :: :: -
+想看 宇宙探索编辑部 :: mark a=someday :: :: -
