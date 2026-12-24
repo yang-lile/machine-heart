@@ -32,7 +32,7 @@ class _FakeEngine implements IntakeEngine {
   ];
 }
 
-Future<AppModel> _model({http.Client? client, Map<String, Object> prefs = const {}, bool engine = true}) async {
+Future<AppModel> _model({http.Client? client, Map<String, Object> prefs = const {}, bool engine = true, bool accountRequired = false}) async {
   SharedPreferences.setMockInitialValues(prefs);
   return AppModel(
     ws: Workspace(MemoryCellStore(), node: 'test', now: () => _now),
@@ -40,7 +40,35 @@ Future<AppModel> _model({http.Client? client, Map<String, Object> prefs = const 
     engine: engine ? Future.value(_FakeEngine()) : null,
     client: client,
     autoSync: false,
+    accountRequired: accountRequired,
   );
+}
+
+// 假服务器：一个账号 lile / correct horse，注册要邀请码 come-in。往 calls 里加 'revoke' 会让令牌失效。
+(http.Client, MemoryHub, List<String>) _server() {
+  final hub = MemoryHub(), calls = <String>[];
+  http.Response reply(int status, Object body) => http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+  final client = MockClient((request) async {
+    expect(request.url.origin, 'http://example.test:8080');
+    final path = request.url.path.substring('/api/'.length);
+    calls.add(path);
+    final body = jsonDecode(request.body) as Map<String, dynamic>;
+    switch (path) {
+      case 'login':
+        if (body['name'] != 'lile' || body['password'] != 'correct horse') return reply(401, {'error': '用户名或密码不对'});
+        return reply(200, {'token': 't0k', 'name': 'lile', 'feed': 'feed-key'});
+      case 'register':
+        if (body['invite'] != 'come-in') return reply(403, {'error': '邀请码不对'});
+        return reply(200, {'token': 't0k', 'name': body['name'], 'feed': 'feed-key'});
+      case 'sync':
+        if (request.headers['authorization'] != 'Bearer t0k' || calls.contains('revoke')) return reply(401, {'error': '没有登录，或者登录已经失效'});
+        return reply(200, serveSync(hub, body));
+      case 'logout':
+        return reply(200, {});
+    }
+    return reply(404, {'error': '没有这个接口'});
+  });
+  return (client, hub, calls);
 }
 
 Future<void> _open(WidgetTester tester, AppModel model, {Size size = const Size(420, 900)}) async {
@@ -221,34 +249,86 @@ void main() {
     expect(find.byKey(const Key('export-ics')), findsOneWidget);
   });
 
-  testWidgets('设置里填服务器：推上去、拉下来，口令不对时报错', (tester) async {
-    final hub = MemoryHub();
+  testWidgets('设置里登录：密码不对时报错，登录后推上去、拉下来，退出后不再同步', (tester) async {
+    final (client, hub, calls) = _server();
     final other = Workspace(MemoryCellStore(), node: 'other', now: () => _now)..addTask({'title': '别的设备上的事', 'bucket': Bucket.next});
     await syncOnce(other, (r) async => serveSync(hub, r));
-    final client = MockClient((request) async {
-      expect(request.url.toString(), 'http://example.test:8080/api/sync');
-      if (request.headers['authorization'] != 'Bearer s3cret') return http.Response('{}', 401);
-      return http.Response.bytes(utf8.encode(jsonEncode(serveSync(hub, jsonDecode(request.body)))), 200);
-    });
     final model = await _model(client: client);
     model.ws.addTask({'title': '这台设备上的事', 'bucket': Bucket.next});
     await _open(tester, model);
     await tester.tap(find.byKey(const Key('nav-设置')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('server-url')), 'example.test:8080/');
-    await tester.enterText(find.byKey(const Key('server-token')), 'wrong');
-    await tester.tap(find.byKey(const Key('sync-save')));
+    await tester.enterText(find.byKey(const Key('account-name')), 'lile');
+    await tester.enterText(find.byKey(const Key('account-password')), 'wrong horse');
+    await tester.tap(find.byKey(const Key('account-submit')));
     await tester.pumpAndSettle();
-    expect(find.text('同步失败：口令不对'), findsOneWidget);
+    expect(find.text('用户名或密码不对'), findsOneWidget);
+    expect(model.signedIn, isFalse);
 
-    await tester.enterText(find.byKey(const Key('server-token')), 's3cret');
-    await tester.tap(find.byKey(const Key('sync-save')));
+    await tester.enterText(find.byKey(const Key('account-password')), 'correct horse');
+    await tester.tap(find.byKey(const Key('account-submit')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('account-current')), findsOneWidget);
     expect(model.syncState, SyncState.idle);
     expect(model.ws.tasks.map((t) => t.title).toSet(), {'这台设备上的事', '别的设备上的事'});
     await syncOnce(other, (r) async => serveSync(hub, r));
     expect(other.tasks.map((t) => t.title).toSet(), {'这台设备上的事', '别的设备上的事'});
-    expect(model.feedUrl(space: Spaces.work), 'http://example.test:8080/api/calendar.ics?space=work&token=s3cret');
+    expect(model.feedUrl(space: Spaces.work), 'http://example.test:8080/api/calendar.ics?key=feed-key&space=work');
+
+    await tester.tap(find.byKey(const Key('sign-out')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('退出'));
+    await tester.pumpAndSettle();
+    expect(calls, contains('logout'));
+    expect(model.signedIn, isFalse);
+    expect(model.syncState, SyncState.off);
+    expect(model.ws.tasks, hasLength(2), reason: '本机的数据留着');
+    expect(find.byKey(const Key('account-submit')), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('account-name'))).controller!.text, 'lile', reason: '记得上次的用户名');
+  });
+
+  testWidgets('注册要带邀请码；令牌失效后回到登录', (tester) async {
+    final (client, _, calls) = _server();
+    final model = await _model(client: client);
+    await _open(tester, model);
+    await tester.tap(find.byKey(const Key('nav-设置')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('注册'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('server-url')), 'http://example.test:8080');
+    await tester.enterText(find.byKey(const Key('account-name')), 'mom');
+    await tester.enterText(find.byKey(const Key('account-password')), 'battery staple');
+    await tester.tap(find.byKey(const Key('account-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('邀请码不对'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('account-invite')), 'come-in');
+    await tester.tap(find.byKey(const Key('account-submit')));
+    await tester.pumpAndSettle();
+    expect(model.account, 'mom');
+    expect(model.syncState, SyncState.idle);
+
+    calls.add('revoke');
+    await model.sync();
+    await tester.pumpAndSettle();
+    expect(model.signedIn, isFalse);
+    expect(find.text('登录已失效，请重新登录'), findsOneWidget);
+    expect(find.byKey(const Key('account-submit')), findsOneWidget);
+  });
+
+  testWidgets('网页端那样必须登录时：先是登录页，登录后才进主界面', (tester) async {
+    final (client, hub, _) = _server();
+    final other = Workspace(MemoryCellStore(), node: 'other', now: () => _now)..addTask({'title': '服务器上的事', 'bucket': Bucket.next});
+    await syncOnce(other, (r) async => serveSync(hub, r));
+    final model = await _model(client: client, prefs: {'server': 'http://example.test:8080'}, accountRequired: true);
+    await _open(tester, model);
+    expect(find.byKey(const Key('nav-录入')), findsNothing);
+    await tester.enterText(find.byKey(const Key('account-name')), 'lile');
+    await tester.enterText(find.byKey(const Key('account-password')), 'correct horse');
+    await tester.tap(find.byKey(const Key('account-submit')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav-录入')), findsOneWidget);
+    expect(model.ws.tasks.map((t) => t.title), ['服务器上的事']);
   });
 
   testWidgets('模型没加载好时也能用：按钮停用，仍可原样收下', (tester) async {

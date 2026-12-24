@@ -50,10 +50,10 @@
 **日历。** 任务以本地这份为准，日历是它的投影，有三条路：
 
 - 导出 / 导入 `.ics` 文件（RFC 5545）。Apple 日历、Google 日历、Outlook 都认。导入的事件按 UID 对应，重复导入不会多出一份。
-- 手机上直接写进系统日历（Android、iOS），每个空间可以指定写到哪个日历；改了时间再写一次会更新原来那条。
+- 手机上直接写进系统日历（Android、iOS，用的是 [device_calendar_plus](https://pub.dev/packages/device_calendar_plus)），每个空间可以指定写到哪个日历；改了时间再写一次会更新原来那条。系统日历再由手机上的账号（小米云、Google、DAVx⁵ 接的 CalDAV）同步出去。
 - 开了同步以后，服务端提供一个订阅地址（`/api/calendar.ics`），在任何日历软件里订阅即可，由日历软件定时来取。
 
-**同步。** 每条数据拆成「哪条记录的哪个字段是什么值、什么时候写的」这样的格子，两台设备各改各的字段不会互相覆盖，改了同一个字段则后写的赢。不联网也能用，联上以后自动补齐。服务端是自己搭的，见[网页端和同步](#网页端和同步)。
+**同步。** 每条数据拆成「哪条记录的哪个字段是什么值、什么时候写的」这样的格子，两台设备各改各的字段不会互相覆盖，改了同一个字段则后写的赢。不联网也能用，联上以后自动补齐。服务端是自己搭的，带一个简单的账号系统，见[网页端和同步](#网页端和同步)。
 
 ## 各平台情况
 
@@ -74,9 +74,9 @@
 
 | 平台 | 验证情况 |
 | --- | --- |
-| Android | 虚拟机（Android 15）上跑通：一句话入盒并落库、和服务端同步、收到另一台设备的改动、新建系统日历并写入事件（重复写不会多出一条）；arm64 发布包 56 MB |
+| Android | 虚拟机（Android 15）上跑通：一句话入盒并落库、登录账号后和服务端同步、收到另一台设备的改动、新建系统日历并写入事件（定时的和跨天整天的；改了再写是更新原来那条）；arm64 发布包 55 MB |
 | macOS | 集成测试通过（一句话入盒，换一个数据库连接读回来）；文件对话框没有手动点过 |
-| Web | 无头浏览器里跑通：页面和 Android 虚拟机看到同一份数据，没有请求模型文件 |
+| Web | 无头浏览器里跑通：没登录时是登录页，登录后和 Android 虚拟机看到同一份数据，没有请求模型文件 |
 | iOS、Windows、Linux | 没有在本地验证，以 CI 为准；iOS 的系统日历权限没有实测 |
 
 应用和服务端跑模型用的都是纯 Dart 写的 ONNX 运行时（[onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)），没有任何原生库，所以六个平台是同一份代码、同一种构建方式。换成 ONNX Runtime 原生库能再快 3–5 倍，代价是每种 CPU 架构多 20–35 MB、系统版本要求更高，实测数据和做法见 [docs/native-onnxruntime.md](docs/native-onnxruntime.md)。
@@ -96,7 +96,7 @@ fvm flutter test integration_test -d macos   # 在该平台上跑自检
 ### 网页端和同步
 
 ```bash
-cd app && fvm flutter build web --release
+cd app && fvm flutter build web --release --no-web-resources-cdn
 cd ../server && fvm dart run bin/server.dart --port 8080
 # 打开 http://localhost:8080 ，也可以带上句子：http://localhost:8080/?q=买牛奶，取快递
 ```
@@ -108,10 +108,17 @@ cd ../server && fvm dart run bin/server.dart --port 8080
 | `--port`、`--host` | 监听的端口和地址 |
 | `--model` | 模型目录，默认 `../app/assets/model` |
 | `--web` | 网页目录，默认 `../app/build/web` |
-| `--db` | 同步用的数据库文件，默认 `heart.db` |
-| `--token` | 同步口令。设了以后，同步和日历订阅都要带上它；不设就是谁都能读写，只适合本机试用 |
+| `--db` | 数据库文件，默认 `heart.db`：账号，和每个账号各自的一份数据 |
+| `--invite` | 邀请码。设了以后，凭它可以继续注册新账号（比如给家人各开一个） |
 
-应用里在「设置 → 同步」填服务器地址和口令。网页端的数据只在服务器上，浏览器里不留；原生应用本机有完整的一份。
+**账号。** 应用里在「设置 → 账号和同步」填服务器地址，注册或登录。没设邀请码时，只有第一个账号能注册，之后注册自动关闭——自己部署、自己用的话什么都不用配。各账号的数据互相看不见。
+
+- 原生应用不登录也能用，数据只在本机；登录后本机已有的内容会并入账号。退出登录不删本机数据。
+- 网页端必须登录，数据只在服务器上，浏览器里不留。
+- 密码在服务器上只存加盐散列（PBKDF2-HMAC-SHA256）；登录后设备拿到的是随机令牌，库里也只存它的散列。同一用户名连续输错 5 次锁 1 分钟。
+- 日历订阅地址里带的是一个只能读日程的订阅密钥，不是登录令牌。改密码会让其他设备全部退出，订阅地址也跟着换。
+
+`--no-web-resources-cdn` 是让网页用自己服务器上的渲染引擎，不去 Google 的 CDN 拉；不加的话连不上 gstatic.com 时页面是白的。
 
 分析接口：
 
@@ -122,9 +129,16 @@ curl -X POST http://localhost:8080/api/analyze -H 'content-type: application/jso
 
 `now` 是用户那边的本地时间，用来换算相对时间；不传就用服务器的时间。
 
-另外两个接口：`POST /api/sync`（应用之间同步用，`Authorization: Bearer <口令>`）和 `GET /api/calendar.ics?space=<空间>&token=<口令>`（给日历软件订阅）。
+其他接口：
 
-这是给一个人自己用的：只有一个共享口令，没有账号；分析接口不验口令；服务端自己不做 HTTPS，放到公网请在前面加一层反向代理。
+| 接口 | 用途 |
+| --- | --- |
+| `POST /api/register`、`POST /api/login` | `{name, password, invite?}` → `{token, name, feed}` |
+| `POST /api/logout`、`GET /api/me`、`POST /api/password` | 带 `Authorization: Bearer <token>`；改密码是 `{name, password, new}` |
+| `POST /api/sync` | 设备同步自己账号的数据，要登录 |
+| `GET /api/calendar.ics?key=<feed>&space=<空间>` | 给日历软件订阅 |
+
+账号系统是够自己和家人用的那种简单：没有邮箱验证，忘了密码只能直接改库；分析接口不用登录；服务端自己不做 HTTPS，放到公网请在前面加一层反向代理，否则密码是明文传的。
 
 ### 测试
 
@@ -198,7 +212,6 @@ v0 只用模板数据，v1 加了自然句子（仓库里的模型是 v1）。
 - 网页端的中文字体由 Flutter 在运行时从 Google Fonts 拉取，网络不通时可能显示成方块。
 - 模型只分工作 / 生活两类，「家庭」这个空间靠规则和记住的人来判断，没有重新训练。
 - 日历没有做 CalDAV 双向同步：别的日历软件里改了事件，要重新导入 `.ics` 才会回来。重复事件只导入第一次；带时区的事件按本机时区理解。
-- 写系统日历用的插件（device_calendar）比较旧，构建时会有 Kotlin 插件的弃用警告。
 - 应用允许明文 HTTP 连接同步服务端（方便在局域网里自己搭）。
 
 ## 重新训练

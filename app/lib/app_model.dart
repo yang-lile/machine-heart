@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'engine.dart';
 import 'platform/device_calendar.dart';
+import 'platform/reload.dart';
 import 'platform/store.dart';
 
 /// 编译时指定的服务器地址。网页端不指定时用页面自己的来源（同一台服务器既发网页也提供接口）。
@@ -17,7 +18,7 @@ enum SyncState { off, idle, syncing, failed }
 
 /// 应用的全部状态：库、模型、当前看的空间、同步。界面只读它、调它的方法。
 class AppModel extends ChangeNotifier {
-  AppModel({required this.ws, required SharedPreferences prefs, Future<IntakeEngine>? engine, http.Client? client, DeviceCalendars? calendars, this.autoSync = true})
+  AppModel({required this.ws, required SharedPreferences prefs, Future<IntakeEngine>? engine, http.Client? client, DeviceCalendars? calendars, this.autoSync = true, this.accountRequired = kIsWeb})
     : _prefs = prefs,
       _client = client ?? http.Client(),
       calendars = calendars ?? createDeviceCalendars() {
@@ -60,6 +61,10 @@ class AppModel extends ChangeNotifier {
   final http.Client _client;
   final DeviceCalendars calendars;
 
+  /// 不登录就不能用。网页端是这样：它的数据只在服务器上。
+  final bool accountRequired;
+  bool get mustSignIn => accountRequired && !signedIn;
+
   /// 关掉后只在手动调用 [sync] 时同步。测试用。
   final bool autoSync;
 
@@ -89,7 +94,11 @@ class AppModel extends ChangeNotifier {
   }
 
   String get token => _prefs.getString('token') ?? '';
-  bool get syncOn => serverUrl.isNotEmpty;
+
+  /// 登录的用户名；没登录时是上次用过的，方便重新登录。
+  String get account => _prefs.getString('account') ?? '';
+  bool get signedIn => token.isNotEmpty;
+  bool get syncOn => serverUrl.isNotEmpty && signedIn;
 
   SyncState syncState = SyncState.off;
   String? syncError;
@@ -99,29 +108,104 @@ class AppModel extends ChangeNotifier {
   bool _again = false;
 
   /// 订阅地址：填进日历软件的「按网址订阅」里。[space] 传 null 是全部空间。
-  String feedUrl({String? space}) {
-    final query = {'space': ?space, if (token.isNotEmpty) 'token': token};
-    return Uri.parse('$serverUrl/api/calendar.ics').replace(queryParameters: query.isEmpty ? null : query).toString();
+  /// 里面带的是只能读日程的订阅密钥，不是登录令牌。
+  String feedUrl({String? space}) =>
+      Uri.parse('$serverUrl/api/calendar.ics').replace(queryParameters: {'key': _prefs.getString('feed') ?? '', 'space': ?space}).toString();
+
+  static String _normalize(String url) {
+    url = url.trim().replaceFirst(RegExp(r'/+$'), '');
+    return url.isNotEmpty && !url.contains('://') ? 'http://$url' : url;
   }
 
-  /// 改服务器地址或口令。换了地址会把本机数据重新全量推一遍。
-  Future<void> configureSync(String url, String token) async {
-    url = url.trim().replaceFirst(RegExp(r'/+$'), '');
-    if (url.isNotEmpty && !url.contains('://')) url = 'http://$url';
-    final moved = url != serverUrl;
-    if (!serverFixed) await _prefs.setString('server', url);
-    await _prefs.setString('token', token.trim());
-    if (moved) resetSync(ws);
-    _timer?.cancel();
-    _timer = null;
-    syncError = null;
-    if (!syncOn) {
-      syncState = SyncState.off;
-      notifyListeners();
-      return;
+  Future<(int, Map<String, Object?>)> _call(String base, String path, Map<String, Object?> body, {String? bearer}) async {
+    final res = await _client
+        .post(Uri.parse('$base/api/$path'), headers: {'content-type': 'application/json', if (bearer != null) 'authorization': 'Bearer $bearer'}, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 20));
+    Object? decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    } on FormatException {
+      decoded = null;
     }
+    return (res.statusCode, decoded is Map<String, Object?> ? decoded : const <String, Object?>{});
+  }
+
+  static String _reason(Object e) => switch (e) {
+    FormatException(:final message) => message,
+    TimeoutException() => '连接超时',
+    _ => '连不上服务器',
+  };
+
+  Future<void> _signedIn(String url, Map<String, Object?> reply) async {
+    if (!serverFixed) await _prefs.setString('server', url);
+    await _prefs.setString('token', reply['token'] as String);
+    await _prefs.setString('account', reply['name'] as String);
+    await _prefs.setString('feed', reply['feed'] as String);
+  }
+
+  /// 登录，[register] 为真时是注册。成功返回 null，否则返回可以直接给用户看的原因。
+  ///
+  /// 登录后这台设备上已有的内容会并入这个账号（全量推一遍，再把账号里的拉下来）。
+  Future<String?> signIn({required String url, required String name, required String password, bool register = false, String invite = ''}) async {
+    url = serverFixed ? serverUrl : _normalize(url);
+    if (url.isEmpty) return '先填服务器地址';
+    if (name.trim().isEmpty || password.isEmpty) return '用户名和密码都要填';
+    try {
+      final (status, reply) = await _call(url, register ? 'register' : 'login', {
+        'name': name.trim(),
+        'password': password,
+        'device': defaultTargetPlatform.name,
+        if (register && invite.trim().isNotEmpty) 'invite': invite.trim(),
+      });
+      if (status != 200 || reply['token'] is! String) return reply['error'] as String? ?? '服务器返回 $status';
+      await _signedIn(url, reply);
+    } catch (e) {
+      return _reason(e);
+    }
+    resetSync(ws);
+    syncError = null;
+    syncState = SyncState.idle;
+    _timer?.cancel();
     if (autoSync) _timer = Timer.periodic(const Duration(seconds: 20), (_) => sync());
+    notifyListeners();
     await sync();
+    return null;
+  }
+
+  /// 改密码。其他设备会被退出，订阅地址也会换。成功返回 null。
+  Future<String?> changePassword(String oldPassword, String newPassword) async {
+    try {
+      final (status, reply) = await _call(serverUrl, 'password', {'name': account, 'password': oldPassword, 'new': newPassword, 'device': defaultTargetPlatform.name});
+      if (status != 200 || reply['token'] is! String) return reply['error'] as String? ?? '服务器返回 $status';
+      await _signedIn(serverUrl, reply);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return _reason(e);
+    }
+  }
+
+  void _stopSync({String? error}) {
+    _timer?.cancel();
+    _debounce?.cancel();
+    _timer = null;
+    _prefs.remove('token');
+    _prefs.remove('feed');
+    syncState = error == null ? SyncState.off : SyncState.failed;
+    syncError = error;
+  }
+
+  /// 退出这台设备。原生平台本机的数据留着；网页端数据只在内存里，重新加载页面清掉。
+  Future<void> signOut() async {
+    final old = token;
+    try {
+      await _call(serverUrl, 'logout', const {}, bearer: old).timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // 连不上也照样退出：本机的令牌删掉就不会再同步了。
+    }
+    _stopSync();
+    notifyListeners();
+    if (kIsWeb) reloadPage();
   }
 
   void _onChange() {
@@ -132,16 +216,10 @@ class AppModel extends ChangeNotifier {
   }
 
   Future<Map<String, Object?>> _post(Map<String, Object?> request) async {
-    final res = await _client
-        .post(
-          Uri.parse('$serverUrl/api/sync'),
-          headers: {'content-type': 'application/json', if (token.isNotEmpty) 'authorization': 'Bearer $token'},
-          body: jsonEncode(request),
-        )
-        .timeout(const Duration(seconds: 20));
-    if (res.statusCode == 401) throw const FormatException('口令不对');
-    if (res.statusCode != 200) throw FormatException('服务器返回 ${res.statusCode}');
-    return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, Object?>;
+    final (status, reply) = await _call(serverUrl, 'sync', request, bearer: token);
+    if (status == 401) throw const _SignedOut();
+    if (status != 200) throw FormatException(reply['error'] as String? ?? '服务器返回 $status');
+    return reply;
   }
 
   /// 同步一轮。正在同步时再调用，会等这一轮结束后再补一轮，不会并发。
@@ -165,12 +243,13 @@ class AppModel extends ChangeNotifier {
         syncError = null;
         lastSync = DateTime.now();
       } catch (e) {
-        syncState = SyncState.failed;
-        syncError = switch (e) {
-          FormatException(:final message) => message,
-          TimeoutException() => '连接超时',
-          _ => '连不上服务器',
-        };
+        if (e is _SignedOut) {
+          // 在别处改了密码，或者服务器换了库：令牌作废，回到登录。
+          _stopSync(error: '登录已失效，请重新登录');
+        } else {
+          syncState = SyncState.failed;
+          syncError = _reason(e);
+        }
         _again = false;
       }
       notifyListeners();
@@ -184,4 +263,8 @@ class AppModel extends ChangeNotifier {
     ws.removeListener(_onChange);
     super.dispose();
   }
+}
+
+class _SignedOut implements Exception {
+  const _SignedOut();
 }

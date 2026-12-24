@@ -4,6 +4,7 @@ import '../app_model.dart';
 import 'agenda_page.dart';
 import 'board_page.dart';
 import 'capture_page.dart';
+import 'account_form.dart';
 import 'common.dart';
 import 'projects_page.dart';
 import 'settings_page.dart';
@@ -31,6 +32,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final model = Scope.of(context), scheme = Theme.of(context).colorScheme;
+    if (model.mustSignIn) return const SignInPage();
     final wide = MediaQuery.sizeOf(context).width >= 840;
     final (IconData syncIcon, Color syncColor, String syncTip) = switch (model.syncState) {
       SyncState.off => (Icons.cloud_off_outlined, scheme.outline, '没有开同步'),

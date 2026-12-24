@@ -7,6 +7,7 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  crypto: ^3.0.8
   heart_core:
     path: ../heart_core
   sqlite3: ^3.9.4

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_model.dart';
 import '../selftest.dart';
+import 'account_form.dart';
 import 'common.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -13,7 +14,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  TextEditingController? _server, _token;
   String? _selfTest;
   var _testing = false;
   List<({String id, String name})>? _calendars;
@@ -33,6 +33,42 @@ class _SettingsPageState extends State<SettingsPage> {
           ? '自检通过：${r.total} 句都和参考结果一致，平均每句 ${r.msPerSentence.toStringAsFixed(1)} 毫秒'
           : '自检发现 ${r.mismatches.length}/${r.total} 句不一致，例如：${r.mismatches.take(3).join('；')}';
     });
+  }
+
+  Future<void> _changePassword(BuildContext context) async {
+    final model = Scope.read(context);
+    final old = TextEditingController(), next = TextEditingController();
+    String? error;
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('改密码'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(key: const Key('password-old'), controller: old, obscureText: true, decoration: const InputDecoration(labelText: '现在的密码')),
+              TextField(key: const Key('password-new'), controller: next, obscureText: true, decoration: const InputDecoration(labelText: '新密码（至少 8 位）')),
+              const SizedBox(height: 12),
+              Text(error ?? '改完后其他设备要重新登录，日历订阅地址也会换。', style: TextStyle(color: error == null ? null : Theme.of(context).colorScheme.error)),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
+            FilledButton(
+              key: const Key('password-save'),
+              onPressed: () async {
+                final e = await model.changePassword(old.text, next.text);
+                if (!context.mounted) return;
+                e == null ? Navigator.pop(context, true) : setState(() => error = e);
+              },
+              child: const Text('改'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done == true && context.mounted) toast(context, '密码改好了');
   }
 
   Future<void> _loadCalendars() async {
@@ -78,8 +114,6 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final model = Scope.of(context), ws = model.ws, theme = Theme.of(context), scheme = theme.colorScheme;
-    _server ??= TextEditingController(text: model.serverUrl);
-    _token ??= TextEditingController(text: model.token);
     Widget heading(String text) => Padding(padding: const EdgeInsets.only(top: 24, bottom: 8), child: Text(text, style: theme.textTheme.titleMedium));
     final syncLine = switch (model.syncState) {
       SyncState.off => '没有开同步，数据只在这台设备上',
@@ -90,38 +124,40 @@ class _SettingsPageState extends State<SettingsPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
       children: [
-        heading('多设备同步'),
-        Text(
-          model.serverFixed ? '网页端的数据存在服务器上。' : '自己部署一台服务器，各设备填同一个地址就能同步。不填也能用，数据只在本机。',
-          style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('server-url'),
-          controller: _server,
-          enabled: !model.serverFixed,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-          decoration: const InputDecoration(labelText: '服务器地址', hintText: 'http://192.168.1.10:8080', border: OutlineInputBorder(), prefixIcon: Icon(Icons.dns_outlined)),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          key: const Key('server-token'),
-          controller: _token,
-          obscureText: true,
-          autocorrect: false,
-          decoration: const InputDecoration(labelText: '口令（服务器没设就留空）', border: OutlineInputBorder(), prefixIcon: Icon(Icons.key_outlined)),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            FilledButton.tonal(key: const Key('sync-save'), onPressed: () => model.configureSync(_server!.text, _token!.text), child: const Text('保存并同步')),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(syncLine, key: const Key('sync-line'), style: TextStyle(color: model.syncState == SyncState.failed ? scheme.error : scheme.onSurfaceVariant)),
-            ),
-          ],
-        ),
+        heading('账号和同步'),
+        if (!model.signedIn) ...[
+          Text(
+            model.syncState == SyncState.failed ? model.syncError! : '自己部署一台服务器，各设备登录同一个账号就能同步。不登录也能用，数据只在本机。登录后，这台设备上已有的内容会并入该账号。',
+            key: const Key('sync-line'),
+            style: TextStyle(color: model.syncState == SyncState.failed ? scheme.error : scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          const AccountForm(),
+        ] else ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.account_circle_outlined),
+            title: Text(model.account, key: const Key('account-current')),
+            subtitle: Text(model.serverUrl),
+          ),
+          Text(syncLine, key: const Key('sync-line'), style: TextStyle(color: model.syncState == SyncState.failed ? scheme.error : scheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton.tonal(key: const Key('sync-now'), onPressed: model.sync, child: const Text('立即同步')),
+              OutlinedButton(key: const Key('change-password'), onPressed: () => _changePassword(context), child: const Text('改密码')),
+              OutlinedButton(
+                key: const Key('sign-out'),
+                onPressed: () async {
+                  if (await confirm(context, title: '退出登录？', body: model.serverFixed ? '退出后要重新登录才能看到数据。' : '这台设备上的数据会留着，只是不再同步。', action: '退出')) await model.signOut();
+                },
+                child: const Text('退出登录'),
+              ),
+            ],
+          ),
+        ],
         heading('空间'),
         Text('这件事是以什么身份做的。上面的筛选、日历的去向都按它分。', style: TextStyle(color: scheme.onSurfaceVariant)),
         const SizedBox(height: 4),
