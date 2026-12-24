@@ -1,5 +1,5 @@
 name: intake_server
-description: 给网页端用的服务：托管 Flutter Web 页面，并在服务器上跑 ONNX 模型。
+description: 机心的服务端：托管网页并在服务器上跑模型，给各设备做同步，提供日历订阅地址。
 version: 0.1.0
 publish_to: none
 
@@ -7,6 +7,10 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
+  heart_core:
+    path: ../packages/heart_core
+  heart_sqlite:
+    path: ../packages/heart_sqlite
   intake_core:
     path: ../packages/intake_core
   onnx_runtime_dart: ^0.10.7

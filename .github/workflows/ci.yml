@@ -22,6 +22,12 @@ jobs:
       - name: 核心包：和 Python 版对拍
         working-directory: packages/intake_core
         run: dart pub get && dart analyze --fatal-infos && dart test
+      - name: 数据核心：模型、同步、iCalendar
+        working-directory: packages/heart_core
+        run: dart pub get && dart analyze --fatal-infos && dart test
+      - name: SQLite 落地
+        working-directory: packages/heart_sqlite
+        run: dart pub get && dart analyze --fatal-infos && dart test
       - name: 服务端：纯 Dart 运行时跑模型
         working-directory: server
         run: dart pub get && dart analyze --fatal-infos && dart test
@@ -54,13 +60,16 @@ jobs:
           curl -sf http://localhost:8080/ | grep -q flutter_bootstrap
           curl -sf -X POST http://localhost:8080/api/analyze -H 'content-type: application/json' \
             -d '{"text":"买牛奶，取快递，给妈妈打电话","now":"2026-12-24T10:00"}' | tee /dev/stderr | grep -q '给妈妈打电话'
+          curl -sf -X POST http://localhost:8080/api/sync -H 'content-type: application/json' \
+            -d '{"since":0,"cells":[{"k":"task","i":"ci1","f":"title","v":"写周报","s":"1800000000000:0000:ci"},{"k":"task","i":"ci1","f":"start","v":"2026-12-25T15:00","s":"1800000000000:0001:ci"},{"k":"task","i":"ci1","f":"end","v":"2026-12-25T16:00","s":"1800000000000:0002:ci"}]}' | grep -q cursor
+          curl -sf http://localhost:8080/api/calendar.ics | tee /dev/stderr | grep -q 'SUMMARY:写周报'
 
   linux:
     name: Linux（本机跑模型）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config xvfb
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config xvfb libsqlite3-dev
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}

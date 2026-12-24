@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 同步要联网；自己部署的服务器多半在局域网里走 http，所以允许明文。 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 把日程写进系统日历。 -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <application
-        android:label="todo_intake"
+        android:label="机心"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

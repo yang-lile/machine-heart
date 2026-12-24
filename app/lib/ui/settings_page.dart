@@ -1,0 +1,192 @@
+import 'package:heart_core/heart_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../app_model.dart';
+import '../selftest.dart';
+import 'common.dart';
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  TextEditingController? _server, _token;
+  String? _selfTest;
+  var _testing = false;
+  List<({String id, String name})>? _calendars;
+
+  Future<void> _runSelfTest() async {
+    final engine = Scope.read(context).engine;
+    if (engine == null) return;
+    setState(() {
+      _testing = true;
+      _selfTest = '自检中…';
+    });
+    final r = await runSelfTest(engine, onProgress: (done, total) => mounted ? setState(() => _selfTest = '自检中 $done/$total') : null);
+    if (!mounted) return;
+    setState(() {
+      _testing = false;
+      _selfTest = r.passed
+          ? '自检通过：${r.total} 句都和参考结果一致，平均每句 ${r.msPerSentence.toStringAsFixed(1)} 毫秒'
+          : '自检发现 ${r.mismatches.length}/${r.total} 句不一致，例如：${r.mismatches.take(3).join('；')}';
+    });
+  }
+
+  Future<void> _loadCalendars() async {
+    final model = Scope.read(context);
+    try {
+      final list = await model.calendars.list();
+      if (mounted) setState(() => _calendars = list);
+    } catch (e) {
+      if (mounted) toast(context, '$e');
+    }
+  }
+
+  Future<void> _chooseCalendar(Space space) async {
+    final model = Scope.read(context);
+    if (_calendars == null) await _loadCalendars();
+    final calendars = _calendars;
+    if (calendars == null || !mounted) return;
+    final picked = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('「${space.name}」的日程写进哪个日历'),
+        children: [
+          for (final c in calendars)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, c.id),
+              child: Row(children: [Icon(space.calendar == c.id ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 20), const SizedBox(width: 12), Expanded(child: Text(c.name))]),
+            ),
+          SimpleDialogOption(key: const Key('calendar-new'), onPressed: () => Navigator.pop(context, '+'), child: const Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('新建一个本机日历')])),
+          if (space.calendar != null) SimpleDialogOption(onPressed: () => Navigator.pop(context, '-'), child: const Row(children: [Icon(Icons.block, size: 20), SizedBox(width: 12), Text('不写入系统日历')])),
+        ],
+      ),
+    );
+    if (picked == null) return;
+    try {
+      final id = picked == '+' ? await model.calendars.create('机心 · ${space.name}') : (picked == '-' ? null : picked);
+      model.ws.set('space', space.id, {'calendar': id});
+      if (picked == '+') await _loadCalendars();
+    } catch (e) {
+      if (mounted) toast(context, '$e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final model = Scope.of(context), ws = model.ws, theme = Theme.of(context), scheme = theme.colorScheme;
+    _server ??= TextEditingController(text: model.serverUrl);
+    _token ??= TextEditingController(text: model.token);
+    Widget heading(String text) => Padding(padding: const EdgeInsets.only(top: 24, bottom: 8), child: Text(text, style: theme.textTheme.titleMedium));
+    final syncLine = switch (model.syncState) {
+      SyncState.off => '没有开同步，数据只在这台设备上',
+      SyncState.syncing => '同步中…',
+      SyncState.failed => '同步失败：${model.syncError}',
+      SyncState.idle => model.lastSync == null ? '已连接' : '已同步，${When.human(When.dateTime(model.lastSync!), DateTime.now())}',
+    };
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+      children: [
+        heading('多设备同步'),
+        Text(
+          model.serverFixed ? '网页端的数据存在服务器上。' : '自己部署一台服务器，各设备填同一个地址就能同步。不填也能用，数据只在本机。',
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('server-url'),
+          controller: _server,
+          enabled: !model.serverFixed,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          decoration: const InputDecoration(labelText: '服务器地址', hintText: 'http://192.168.1.10:8080', border: OutlineInputBorder(), prefixIcon: Icon(Icons.dns_outlined)),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          key: const Key('server-token'),
+          controller: _token,
+          obscureText: true,
+          autocorrect: false,
+          decoration: const InputDecoration(labelText: '口令（服务器没设就留空）', border: OutlineInputBorder(), prefixIcon: Icon(Icons.key_outlined)),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            FilledButton.tonal(key: const Key('sync-save'), onPressed: () => model.configureSync(_server!.text, _token!.text), child: const Text('保存并同步')),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(syncLine, key: const Key('sync-line'), style: TextStyle(color: model.syncState == SyncState.failed ? scheme.error : scheme.onSurfaceVariant)),
+            ),
+          ],
+        ),
+        heading('空间'),
+        Text('这件事是以什么身份做的。上面的筛选、日历的去向都按它分。', style: TextStyle(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: 4),
+        for (final s in ws.spaces)
+          ListTile(
+            key: Key('space-row-${s.name}'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.circle, color: spaceColor(context, s)),
+            title: Text(s.name),
+            subtitle: !model.calendars.supported
+                ? null
+                : Text(s.calendar == null ? '不写入系统日历' : '系统日历：${_calendars?.where((c) => c.id == s.calendar).firstOrNull?.name ?? '已选择'}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (model.calendars.supported) IconButton(key: Key('space-calendar-${s.name}'), tooltip: '选系统日历', icon: const Icon(Icons.event_outlined), onPressed: () => _chooseCalendar(s)),
+                IconButton(
+                  tooltip: '改名',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () async {
+                    final name = await askText(context, title: '空间改名', initial: s.name);
+                    if (name != null && name.isNotEmpty) ws.set('space', s.id, {'name': name});
+                  },
+                ),
+                IconButton(
+                  tooltip: '删除',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (!await confirm(context, title: '删除空间「${s.name}」？', body: '里面的任务和项目不会删，只是不再属于任何空间。', action: '删除')) return;
+                    if (model.space == s.id) model.space = null;
+                    ws.deleteSpace(s.id);
+                  },
+                ),
+              ],
+            ),
+          ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('add-space'),
+            icon: const Icon(Icons.add),
+            label: const Text('加一个空间'),
+            onPressed: () async {
+              final name = await askText(context, title: '新空间', hint: '比如：副业、社团', action: '添加');
+              if (name != null && name.isNotEmpty) ws.addSpace(name);
+            },
+          ),
+        ),
+        heading('模型'),
+        Text(
+          model.engine == null ? (model.engineError == null ? '加载中…' : '没能加载：${model.engineError}') : '${model.engine!.label}。拆句子、分盒子、认时间和人的是一个 880 万参数的小模型。',
+          style: TextStyle(color: scheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(key: const Key('selftest'), onPressed: model.engine == null || _testing ? null : _runSelfTest, icon: const Icon(Icons.fact_check_outlined, size: 18), label: const Text('自检')),
+        ),
+        if (_selfTest != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_selfTest!, key: const Key('selftest-result'))),
+        heading('关于'),
+        Text(
+          '机心 · machine heart\n「有机械者必有机事，有机事者必有机心。」——《庄子·天地》\n取巧的心思本是贬义，这个应用就是那条捷径本身。',
+          style: TextStyle(color: scheme.onSurfaceVariant, height: 1.6),
+        ),
+      ],
+    );
+  }
+}

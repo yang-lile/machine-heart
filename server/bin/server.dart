@@ -1,6 +1,9 @@
 // 启动：dart run bin/server.dart [--port 8080] [--host 0.0.0.0] [--model ../app/assets/model] [--web ../app/build/web]
+//       [--db heart.db] [--token 口令]
+// 每个参数也可以用同名的大写环境变量给，比如 TOKEN=口令。
 import 'dart:io';
 
+import 'package:heart_sqlite/heart_sqlite.dart';
 import 'package:intake_server/intake_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
@@ -15,12 +18,15 @@ Future<void> main(List<String> args) async {
   final host = _arg(args, 'host', '0.0.0.0');
   final modelDir = _arg(args, 'model', '../app/assets/model');
   final webDir = _arg(args, 'web', '../app/build/web');
+  final dbPath = _arg(args, 'db', 'heart.db');
+  final token = _arg(args, 'token', '');
   final watch = Stopwatch()..start();
   final analyzer = loadAnalyzer(modelDir);
   await analyzer.analyze('预热一下');
   stdout.writeln('模型已加载（${watch.elapsedMilliseconds} 毫秒）：$modelDir');
   if (!Directory(webDir).existsSync()) stdout.writeln('提示：$webDir 不存在，只提供接口，不提供网页');
-  final handler = const Pipeline().addMiddleware(logRequests()).addHandler(buildHandler(analyzer, webDir: webDir));
+  final handler = const Pipeline().addMiddleware(logRequests()).addHandler(buildHandler(analyzer, webDir: webDir, hub: SqliteHub(dbPath), token: token));
+  stdout.writeln('同步库：$dbPath${token.isEmpty ? '（没设口令，能连上这台服务器的人都能读写，只适合在自己的局域网里用）' : '（需要口令）'}');
   final server = await io.serve(handler, host, port);
   stdout.writeln('已启动：http://${server.address.host}:${server.port}');
 }

@@ -1,0 +1,11 @@
+name: heart_core
+description: 机心的数据层：盒子里的任务、项目、空间，字段级合并，多设备同步协议，iCal 导入导出。纯 Dart。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
