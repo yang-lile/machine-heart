@@ -4,7 +4,11 @@ import 'engine.dart';
 import 'selftest.dart';
 
 // 网页端支持 `?q=一句话`：打开就分析，方便分享链接。原生平台的 Uri.base 没有查询参数，不受影响。
-void main() => runApp(IntakeApp(engine: createEngine(), initialText: Uri.base.queryParameters['q']));
+void main() {
+  // 读资源要用到绑定，得先于 createEngine 初始化；否则发布构建里会空指针。
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(IntakeApp(engine: createEngine(), initialText: Uri.base.queryParameters['q']));
+}
 
 const _examples = [
   '明天下午三点跟张总过一下Q1预算',
