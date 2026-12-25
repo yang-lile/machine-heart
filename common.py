@@ -86,6 +86,45 @@ class IntakeModel(nn.Module):
         return self.cls(self.drop(self.pool(h[:, 0]))), self.tok(h)
 
 
+class EmbHead(nn.Module):
+    """句向量头：词向量、第 2 层、最后一层拼起来，逐词过一个小网络，再按学到的权重平均成一个单位向量。由 distill_emb.py 训练。"""
+
+    LAYERS = (0, 2, 4)
+    DIM = 128
+
+    def __init__(self, h):
+        super().__init__()
+        self.norm = nn.LayerNorm(h * len(self.LAYERS), elementwise_affine=False)
+        self.up = nn.Linear(h * len(self.LAYERS), 256)
+        self.out = nn.Linear(256, self.DIM)
+        self.gate = nn.Linear(256, 1)
+
+    def forward(self, hidden_states, attention_mask):
+        x = self.norm(torch.cat([hidden_states[i] for i in self.LAYERS], -1))
+        x = torch.tanh(self.up(x))
+        w = (self.gate(x) + (attention_mask[..., None] - 1) * 1e4).softmax(1)
+        v = (self.out(x) * w).sum(1)
+        return v / (v * v).sum(-1, keepdim=True).sqrt()
+
+
+class ExportModel(nn.Module):
+    """导出用的外壳：在 cls、tok 之外多给三个输出。
+
+    emb 是句向量，用来找相近的句子；pool、hid 是两组输出头的输入，设备上用它们重训输出头。
+    """
+
+    OUTPUTS = ["cls", "tok", "emb", "pool", "hid"]
+
+    def __init__(self, model, emb):
+        super().__init__()
+        self.model, self.emb = model, emb
+
+    def forward(self, input_ids, attention_mask):
+        hs = self.model.enc(input_ids=input_ids, attention_mask=attention_mask, output_hidden_states=True).hidden_states
+        pool = self.model.pool(hs[-1][:, 0])
+        return self.model.cls(pool), self.model.tok(hs[-1]), self.emb(hs, attention_mask), pool, hs[-1]
+
+
 def split_cls(logits):
     out, i = {}, 0
     for name, n in HEADS.items():

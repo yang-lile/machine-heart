@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'engine.dart';
+import 'learning.dart';
 import 'platform/device_calendar.dart';
 import 'platform/reload.dart';
 import 'platform/store.dart';
@@ -21,12 +22,15 @@ class AppModel extends ChangeNotifier {
   AppModel({required this.ws, required SharedPreferences prefs, Future<IntakeEngine>? engine, http.Client? client, DeviceCalendars? calendars, this.autoSync = true, this.accountRequired = kIsWeb})
     : _prefs = prefs,
       _client = client ?? http.Client(),
-      calendars = calendars ?? createDeviceCalendars() {
+      calendars = calendars ?? createDeviceCalendars(),
+      learner = Learner(ws, background: autoSync) {
+    learner.addListener(notifyListeners);
     _space = prefs.getString('space');
     if (_space != null && ws.space(_space) == null) _space = null;
     ws.addListener(_onChange);
     engine?.then(
-      (e) {
+      (e) async {
+        await learner.attach(e);
         this.engine = e;
         notifyListeners();
       },
@@ -60,6 +64,7 @@ class AppModel extends ChangeNotifier {
   final SharedPreferences _prefs;
   final http.Client _client;
   final DeviceCalendars calendars;
+  final Learner learner;
 
   /// 不登录就不能用。网页端是这样：它的数据只在服务器上。
   final bool accountRequired;
@@ -261,6 +266,7 @@ class AppModel extends ChangeNotifier {
     _timer?.cancel();
     _debounce?.cancel();
     ws.removeListener(_onChange);
+    learner.dispose();
     super.dispose();
   }
 }

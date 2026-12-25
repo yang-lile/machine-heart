@@ -86,14 +86,16 @@ class Workspace {
     return accepted.length;
   }
 
-  Iterable<T> _all<T extends Record>(String kind, T Function(String, Map<String, Object?>) make) sync* {
+  /// 某一种记录的全部（不含删掉的）。
+  Iterable<T> all<T extends Record>(String kind, T Function(String, Map<String, Object?>) make) sync* {
     for (final id in (_records[kind] ?? const <String, Map<String, Cell>>{}).keys) {
       final r = make(id, _fields(kind, id));
       if (!r.deleted) yield r;
     }
   }
 
-  T? _one<T extends Record>(String kind, String? id, T Function(String, Map<String, Object?>) make) {
+  /// 按编号取一条，没有或删掉了返回 null。
+  T? one<T extends Record>(String kind, String? id, T Function(String, Map<String, Object?>) make) {
     if (id == null || _records[kind]?[id] == null) return null;
     final r = make(id, _fields(kind, id));
     return r.deleted ? null : r;
@@ -101,8 +103,8 @@ class Workspace {
 
   // ── 空间 ──
 
-  List<Space> get spaces => _all('space', Space.new).toList()..sort((a, b) => a.order != b.order ? a.order - b.order : a.created.compareTo(b.created));
-  Space? space(String? id) => _one('space', id, Space.new);
+  List<Space> get spaces => all('space', Space.new).toList()..sort((a, b) => a.order != b.order ? a.order - b.order : a.created.compareTo(b.created));
+  Space? space(String? id) => one('space', id, Space.new);
 
   String addSpace(String name) {
     final id = newId();
@@ -117,8 +119,8 @@ class Workspace {
 
   // ── 任务 ──
 
-  Iterable<Task> get tasks => _all('task', Task.new);
-  Task? task(String? id) => _one('task', id, Task.new);
+  Iterable<Task> get tasks => all('task', Task.new);
+  Task? task(String? id) => one('task', id, Task.new);
 
   String addTask(Map<String, Object?> fields, {String? id}) {
     id ??= newId();
@@ -153,8 +155,8 @@ class Workspace {
   /// 项目最多两层（项目 → 子项目），任务挂在任意一层，合起来三层。
   static const maxProjectDepth = 2;
 
-  Iterable<Project> get projects => _all('project', Project.new);
-  Project? project(String? id) => _one('project', id, Project.new);
+  Iterable<Project> get projects => all('project', Project.new);
+  Project? project(String? id) => one('project', id, Project.new);
 
   String addProject(Map<String, Object?> fields) {
     final id = newId();

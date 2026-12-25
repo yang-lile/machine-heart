@@ -47,6 +47,14 @@
 
 **空间。** 个人、公司、家庭，可以自己加。同一个人在不同角色下要处理的事不一样，所以所有页面都能按空间筛。新任务归哪个空间：先看提到的人以前归在哪（手动改过一次就记住），再看是不是家里的事，最后才用模型判断的工作 / 生活。
 
+**越用越准。** 你确认、改正过的每一句都会成为例子，分三层起作用：
+
+1. **记住。** 改过一次，下次遇到差不多的句子、模型又犯同样的错时，照你的改法来，并在草稿上注明。除了改字段，还可以告诉它「理解错了，这其实是……」和「切得不对」。
+2. **认新分类。** 自己加的空间、任何一个项目，有三句以上的例子就开始自动归类。平时放进去的任务就是例子，也可以在设置或项目菜单里直接「教它认」。
+3. **重训。** 攒够 30 句后，在手机或电脑本机上用全部纠正重训模型的输出头，之后每多 20 句再来一次，不耽误录入。每个判断各训各的，交叉验证里显著变好的才换上，否则留着原来的。
+
+例子存在你自己的库里，登录了账号就跟着同步，不会发给别人；重训的结果留在各台设备上。网页端有前两层，没有重训。在设置里可以全部忘掉，变回出厂的样子。效果见[个人化](#个人化)。
+
 **日历。** 任务以本地这份为准，日历是它的投影，有三条路：
 
 - 导出 / 导入 `.ics` 文件（RFC 5545）。Apple 日历、Google 日历、Outlook 都认。导入的事件按 UID 对应，重复导入不会多出一份。
@@ -137,6 +145,7 @@ curl -X POST http://localhost:8080/api/analyze -H 'content-type: application/jso
 | `POST /api/logout`、`GET /api/me`、`POST /api/password` | 带 `Authorization: Bearer <token>`；改密码是 `{name, password, new}` |
 | `POST /api/sync` | 设备同步自己账号的数据，要登录 |
 | `GET /api/calendar.ics?key=<feed>&space=<空间>` | 给日历软件订阅 |
+| `POST /api/embed` | `{texts}` → `{vectors}`，句向量，网页端用来找相近的旧句子；不用登录 |
 
 账号系统是够自己和家人用的那种简单：没有邮箱验证，忘了密码只能直接改库；分析接口不用登录；服务端自己不做 HTTPS，放到公网请在前面加一层反向代理，否则密码是明文传的。
 
@@ -202,6 +211,21 @@ v0 只用模板数据，v1 加了自然句子（仓库里的模型是 v1）。
 - 标题、情境、预估时长、多件事切分，离开模板以后掉得明显。两位标注者的口径也不完全一致，真实水平大概在两列之间。
 - 加 1110 条自然句子就把盲测的切分从 0.48 拉到 0.67，说明瓶颈在数据。把基座换成 512 维（体积约三倍）只让抽取类涨几个点，分类类基本不动。
 
+### 个人化
+
+拿盲测集的 300 句当成某一个人的纠正（标注者和训练数据不是同一位，口径确实不同），三折交叉：用 200 句重训，在没见过的 100 句上测，三次合计。
+
+| 判断 | 出厂 | 重训后 |
+| --- | --- | --- |
+| 意图 | 252 / 279 | 257 / 279 |
+| 要做的事 / 资料 / 将来也许 | 195 / 225 | 212 / 225 |
+| 其余八项 | – | 不变（没有显著变好，没换） |
+
+- 只训输出头，不动编码器。试过连编码器一起训（末 1 层、末 2 层、全部），新句子上没有更好，多件事切分反而明显变差。
+- 标题和切分靠 200 句纠正没有学出进步，还是要靠更多训练数据。
+- 认自定义分类：四个生活类别（副业、装修、考研、健身），每类 3 个例子认得出 24%，9 个例子 49%；认成别的类 3% / 11%，普通事被误认 2% / 9%。认不出的就按原来的规则归，放进盒子前都能改。
+- 模型文件多了一个句向量头（约 1 MB）：在冻结的编码器上向 [bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) 蒸馏得到，原有输出一个字都没变。
+
 ### 已知问题
 
 - 「设计稿已经催过小周了，她说周五给」这类「已经做过某事、现在在等」的句子，分区能判成等待，但标题抽不干净。
@@ -210,11 +234,11 @@ v0 只用模板数据，v1 加了自然句子（仓库里的模型是 v1）。
 - 地点边界（「健身房」只标出「房」）。
 - 时间规则不认「明年」这类说法，认不出时只保留原文、不给日期。
 - 网页端的中文字体由 Flutter 在运行时从 Google Fonts 拉取，网络不通时可能显示成方块。
-- 模型只分工作 / 生活两类，「家庭」这个空间靠规则和记住的人来判断，没有重新训练。
+- 出厂模型只分工作 / 生活两类，「家庭」这个空间靠规则、记住的人和你给的例子来判断。
 - 日历没有做 CalDAV 双向同步：别的日历软件里改了事件，要重新导入 `.ics` 才会回来。重复事件只导入第一次；带时区的事件按本机时区理解。
 - 应用允许明文 HTTP 连接同步服务端（方便在局域网里自己搭）。
 
-## 重新训练
+## 重新训练出厂模型
 
 Python 部分用 [uv](https://docs.astral.sh/uv/) 管理依赖。
 
@@ -223,9 +247,12 @@ uv sync
 uv run python gen_data.py                       # 造训练数据
 uv run python train.py --out runs/v1 --epochs 5 \
   --extra data/llm/info_mark.txt data/llm/ops_query.txt data/llm/multi.txt --extra-repeat 4
+curl -sL https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2 | bunzip2 | cut -f3 > tatoeba.txt
+uv run python distill_emb.py --corpus tatoeba.txt --steps 1500   # 训练句向量头
 uv run python export_onnx.py --run runs/v1      # 导出 ONNX，顺带量化并出对比报告
 uv run python pipeline.py --run runs/v1 "明天下午三点跟张总过预算"
 uv run python tools/dump_fixture.py runs/v1     # 更新应用里的模型、词表和对拍夹具
+uv run python tools/dump_training.py runs/v1    # 更新设备上重训用的出厂输出头和回放样本
 ```
 
 换了模型之后，Dart 侧的测试和各平台的自检都会拿新夹具重新对拍。
@@ -239,4 +266,5 @@ uv run python tools/dump_fixture.py runs/v1     # 更新应用里的模型、词
 ## 致谢
 
 - 基座模型：[UER-py](https://github.com/dbiir/UER-py) 的 `chinese_roberta_L-4_H-256`。
+- 句向量的老师：[bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5)（MIT）；蒸馏语料：[Tatoeba](https://tatoeba.org) 的中文句子（CC-BY 2.0），仓库里不含原文。
 - 推理：[onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)。训练和导出用 PyTorch、Transformers、ONNX Runtime。

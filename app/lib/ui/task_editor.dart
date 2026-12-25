@@ -37,6 +37,7 @@ Future<void> editTask(BuildContext context, Task task) async {
   switch (result) {
     case Saved(:final fields):
       _learn(ws, task.fields, fields);
+      ws.rememberEdit(task, fields);
       ws.updateTask(task.id, fields);
     case Deleted():
       ws.deleteTask(task.id);
@@ -51,6 +52,9 @@ Future<void> newTask(BuildContext context, {Map<String, Object?> defaults = cons
   if (result is Saved && (result.fields['title'] as String? ?? '').isNotEmpty) {
     _learn(model.ws, const {}, result.fields);
     model.ws.addTask(result.fields);
+    // 手写的任务没经过模型，但它归哪个空间、项目，也是一个例子。
+    final space = result.fields['space'], project = result.fields['project'];
+    if (space != null || project != null) model.ws.teach(result.fields['title'] as String, space: space as String?, project: project as String?);
   }
 }
 

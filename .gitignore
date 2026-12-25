@@ -11,3 +11,4 @@ setup.log
 # 打进应用和服务端的模型要进版本库
 !app/assets/model/*.onnx
 .dart_tool/
+tatoeba.txt

@@ -137,7 +137,10 @@ class BoardPage extends StatelessWidget {
     final model = Scope.of(context), ws = model.ws;
     return Board(
       columns: [for (final b in Bucket.all) (id: b, label: Bucket.labels[b]!, icon: bucketIcons[b], tasks: ws.inBucket(b, space: model.space))],
-      onMove: (t, bucket) => ws.updateTask(t.id, {'bucket': bucket}),
+      onMove: (t, bucket) {
+        ws.rememberEdit(t, {'bucket': bucket});
+        ws.updateTask(t.id, {'bucket': bucket});
+      },
       onAdd: (bucket) => newTask(context, defaults: {'bucket': bucket}),
     );
   }

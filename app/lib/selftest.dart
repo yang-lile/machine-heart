@@ -35,7 +35,7 @@ Future<SelfTestResult> runSelfTest(IntakeEngine engine, {void Function(int done,
   for (var i = 0; i < rows.length; i++) {
     final text = rows[i]['text'] as String;
     try {
-      final got = await engine.analyze(text, now: now);
+      final got = await engine.analyze(text, now: now, plain: true);
       if (_comparable(got) != _comparable(rows[i]['items'] as List)) bad.add(text);
     } catch (e) {
       bad.add('$text（$e）');

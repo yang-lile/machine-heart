@@ -1,9 +1,12 @@
 import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:heart_core/heart_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:intake_core/intake_core.dart' show PersonalHeads, TrainResult;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:todo_intake/app_model.dart';
@@ -27,9 +30,53 @@ class _FakeEngine implements IntakeEngine {
   };
 
   @override
-  Future<List<Map<String, Object>>> analyze(String text, {DateTime? now}) async => [
-    for (final piece in text.split('，')) {'原话': piece, ...?_known[piece]},
-  ];
+  Future<List<Map<String, Object>>> analyze(String text, {DateTime? now, List<int>? cuts, String? intent, bool plain = false, bool detail = false}) async {
+    final starts = cuts ?? [0, for (var i = 0; i < text.length; i++) if (text[i] == '，') i + 1];
+    return [
+      for (final (i, from) in starts.indexed)
+        () {
+          final piece = text.substring(from, i + 1 < starts.length ? starts[i + 1] : text.length).replaceAll(RegExp(r'^，|，$'), '');
+          return <String, Object>{
+            '原话': piece,
+            '标题': piece,
+            '分区': 'next',
+            '置信度': 0.9,
+            ...?_known[piece],
+            '意图': intent ?? _known[piece]?['意图'] ?? 'add',
+            if (detail) ...{'起点': from, '向量': _vector(piece)},
+          };
+        }(),
+    ];
+  }
+
+  // 按用了哪些字算向量：共用的字越多越近，够测试用。
+  static List<int> _vector(String text) {
+    final v = List.filled(128, 0.0);
+    for (final c in text.codeUnits) {
+      v[c % 128] += 1;
+    }
+    final n = sqrt(v.map((x) => x * x).reduce((a, b) => a + b));
+    return [for (final x in v) (x / n * 127).round()];
+  }
+
+  @override
+  Future<List<List<int>>> embed(List<String> texts) async => [for (final t in texts) _vector(t)];
+
+  @override
+  bool get canTrain => true;
+
+  PersonalHeads? personal;
+  List<TrainText>? trainedOn;
+
+  @override
+  Future<void> usePersonal(PersonalHeads? heads) async => personal = heads;
+
+  @override
+  Future<TrainResult> train(List<TrainText> rows, {void Function(double done)? onProgress}) async {
+    trainedOn = rows;
+    onProgress?.call(1);
+    return (heads: PersonalHeads({'act': Float32List(3 * 257)}), report: [(name: 'act', samples: rows.length, fixed: 9, broken: 1, adopted: true)]);
+  }
 }
 
 Future<AppModel> _model({http.Client? client, Map<String, Object> prefs = const {}, bool engine = true, bool accountRequired = false}) async {
@@ -340,5 +387,120 @@ void main() {
     await tester.tap(find.byKey(const Key('keep-raw')));
     await tester.pumpAndSettle();
     expect(model.ws.tasks.single.title, '先记下');
+  });
+
+  testWidgets('改过一次就记住：下次同样的话照改，并说明是照以前的习惯', (tester) async {
+    final model = await _model();
+    await _open(tester, model);
+    await _capture(tester, '买牛奶');
+    await tester.tap(find.byKey(const Key('draft-edit-买牛奶')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bucket-someday')));
+    await tester.tap(find.byKey(const Key('edit-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('draft-ok-买牛奶')));
+    await tester.pumpAndSettle();
+    expect(model.ws.lessons.single.corrected, isTrue);
+
+    await _capture(tester, '买牛奶');
+    expect(find.text('照你以前的习惯定了盒子'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('draft-ok-买牛奶')));
+    await tester.pumpAndSettle();
+    expect(model.ws.tasks.map((t) => t.bucket), ['someday', 'someday']);
+    expect(model.ws.lessons.single.corrected, isTrue, reason: '照着经验来的结果不能把经验冲掉');
+  });
+
+  testWidgets('理解错了可以指定意思，下次直接按那个意思', (tester) async {
+    final model = await _model();
+    model.ws.addTask({'title': '搬家', 'bucket': Bucket.next});
+    await _open(tester, model);
+    await _capture(tester, '搬家妥了');
+    await tester.tap(find.byKey(const Key('draft-meaning-搬家妥了')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('说某件事做完了'));
+    await tester.pumpAndSettle();
+    expect(find.text('「搬家」标成完成'), findsOneWidget);
+    await tester.tap(find.text('照做'));
+    await tester.pumpAndSettle();
+    expect(model.ws.tasks.single.done, isTrue);
+    final l = model.ws.lessons.single;
+    expect((l.intent, l.wasIntent), ('done', 'add'));
+
+    model.ws.updateTask(model.ws.tasks.single.id, {'status': Status.todo});
+    await _capture(tester, '搬家妥了');
+    expect(find.text('「搬家」标成完成'), findsOneWidget);
+    expect(find.text('照你以前的习惯定了意思'), findsOneWidget);
+  });
+
+  testWidgets('切得不对：点字重切，下次同一句话照这个切法', (tester) async {
+    final model = await _model();
+    await _open(tester, model);
+    await _capture(tester, '买牛奶，给妈妈打电话');
+    await tester.tap(find.byKey(const Key('recut')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cut-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cut-ok')));
+    await tester.pumpAndSettle();
+    expect(find.text('按你的切法，1 件事'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('draft-ok-买牛奶，给妈妈打电话')));
+    await tester.pumpAndSettle();
+    expect(model.ws.cutLessons.single.starts, [0]);
+    await _capture(tester, '买牛奶，给妈妈打电话');
+    expect(find.textContaining('拆成了 1 件事'), findsOneWidget);
+  });
+
+  testWidgets('教几句话就能认自己加的空间；没关系的话不受影响', (tester) async {
+    final model = await _model();
+    final id = model.ws.addSpace('副业');
+    await _open(tester, model, size: const Size(420, 2400));
+    await tester.tap(find.byKey(const Key('nav-设置')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('space-teach-副业')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('teach-text')), '给小店上架杯子\n给小店拍杯子照片\n\n小店杯子补货\n小店改杯子价格');
+    await tester.tap(find.byKey(const Key('teach-save')));
+    await tester.pumpAndSettle();
+    expect(model.ws.lessons, hasLength(4));
+    final near = await model.learner.read('小店杯子打折');
+    expect(near.drafts.single.fields['space'], id);
+    expect(near.drafts.single.learned, ['空间']);
+    final far = await model.learner.read('买牛奶');
+    expect(far.drafts.single.fields['space'], Spaces.personal);
+  });
+
+  testWidgets('设置里重训：够数才能点，训完换上并记下结果；全部忘掉变回出厂', (tester) async {
+    final model = await _model();
+    for (var i = 0; i < 29; i++) {
+      model.ws.rememberDraft(draftFromItem(model.ws, {'原话': '第 $i 件事', '意图': 'add', '标题': '第 $i 件事', '分区': 'next', '预估分钟': 30, '情境': '无', '重要度': 'normal'}));
+    }
+    await _open(tester, model, size: const Size(420, 2400));
+    await tester.tap(find.byKey(const Key('nav-设置')));
+    await tester.pumpAndSettle();
+    expect(find.text('再记 1 句就可以重训模型。'), findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('learn-train'))).enabled, isFalse);
+    model.ws.teach('只有归属没有别的', space: Spaces.work);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('learn-train')));
+    await tester.pumpAndSettle();
+    final engine = model.engine! as _FakeEngine;
+    expect(engine.trainedOn, hasLength(29), reason: '只教了归属的句子给不出这些头的答案');
+    expect(engine.trainedOn!.first.labels, containsPair('act', 0));
+    expect(engine.personal!.weights.keys, ['act']);
+    expect(find.textContaining('要做的事还是资料（验证时多对 8 句）'), findsOneWidget);
+
+    // 重新打开应用，训好的还在
+    final again = AppModel(ws: Workspace(model.ws.store, node: 'test', now: () => _now), prefs: await SharedPreferences.getInstance(), engine: Future.value(_FakeEngine()), autoSync: false);
+    await tester.pumpAndSettle();
+    expect((again.engine! as _FakeEngine).personal!.weights.keys, ['act']);
+    expect(again.learner.last!.lessons, 30);
+
+    await tester.tap(find.byKey(const Key('learn-forget')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('忘掉'));
+    await tester.pumpAndSettle();
+    expect(engine.personal, isNull);
+    expect(model.ws.lessons, isEmpty);
+    expect(find.text('再记 30 句就可以重训模型。'), findsOneWidget);
   });
 }

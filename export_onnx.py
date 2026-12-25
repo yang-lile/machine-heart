@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 from onnxruntime.quantization import QuantType, quantize_dynamic
 
-from common import load_hand, read_jsonl
+from common import EmbHead, ExportModel, load_hand, read_jsonl
 from pipeline import OnnxModel, load
 from train import evaluate
 
@@ -33,14 +33,20 @@ def bench(model, tok, texts, rounds=3):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="runs/v1")
+    ap.add_argument("--only-export", action="store_true", help="只导出，不做量化和评估")
     a = ap.parse_args()
     run = Path(a.run)
     model, tok, _ = load(a.run)
     fp32, int8 = str(run / "model.onnx"), str(run / "model.int8.onnx")
     enc = tok("明天下午三点开会", return_tensors="pt")
-    torch.onnx.export(model, (enc["input_ids"], enc["attention_mask"]), fp32, input_names=["input_ids", "attention_mask"],
-                      output_names=["cls", "tok"], opset_version=17, dynamo=False,
-                      dynamic_axes={k: {0: "batch", 1: "seq"} for k in ("input_ids", "attention_mask", "tok")} | {"cls": {0: "batch"}})
+    emb = EmbHead(model.enc.config.hidden_size)
+    emb.load_state_dict(torch.load(run / "emb.pt", map_location="cpu"))  # 由 distill_emb.py 训练
+    batch, seq = {0: "batch"}, {0: "batch", 1: "seq"}
+    torch.onnx.export(ExportModel(model, emb).eval(), (enc["input_ids"], enc["attention_mask"]), fp32, input_names=["input_ids", "attention_mask"],
+                      output_names=ExportModel.OUTPUTS, opset_version=17, dynamo=False,
+                      dynamic_axes=dict(input_ids=seq, attention_mask=seq, tok=seq, hid=seq, cls=batch, emb=batch, pool=batch))
+    if a.only_export:
+        raise SystemExit
     quantize_dynamic(fp32, int8, weight_type=QuantType.QInt8)
     hand, dev_rows = load_hand(), read_jsonl("data/dev.jsonl")
     texts = [r["text"] for r in hand]

@@ -19,7 +19,7 @@ enum DraftKind {
 
 /// 模型拆出来的一条，等用户确认后才落库。确认前字段都可以改。
 class Draft {
-  Draft(this.kind, this.fields, {this.intent = 'add', this.target, this.matches = const [], this.confidence = 1, this.trail = const []});
+  Draft(this.kind, this.fields, {this.intent = 'add', this.target, this.matches = const [], this.confidence = 1, this.trail = const [], this.item = const {}, this.guessedSpace});
 
   DraftKind kind;
 
@@ -34,6 +34,15 @@ class Draft {
 
   /// 模型是怎么分到这个盒子的。
   final List<String> trail;
+
+  /// 模型的原始输出。用户确认时拿它和最后的结果比，记成经验。
+  Map<String, Object?> item;
+
+  /// 没有经验可参考时会归到的空间。
+  final String? guessedSpace;
+
+  /// 哪几处用了以前的经验，给人看的。
+  final List<String> learned = [];
 
   String get title => (fields['title'] ?? fields['name'] ?? '') as String;
 }
@@ -75,8 +84,9 @@ Task? findTask(Workspace ws, String said) {
 }
 
 /// 把模型输出的一个条目变成草稿。[item] 的字段名见 intake_core 的 Analyzer。
-/// [space] 是当前正在看的空间，拿不准时用它。
-Draft draftFromItem(Workspace ws, Map<String, Object?> item, {String? space}) {
+/// [space] 是当前正在看的空间，拿不准时用它。[original] 是按经验改过之前的模型输出。
+Draft draftFromItem(Workspace ws, Map<String, Object?> item, {String? space, Map<String, Object?>? original}) {
+  original ??= item;
   final raw = (item['原话'] ?? '') as String;
   final title = (item['标题'] ?? raw) as String;
   final intent = (item['意图'] ?? 'add') as String;
@@ -85,20 +95,20 @@ Draft draftFromItem(Workspace ws, Map<String, Object?> item, {String? space}) {
 
   switch (intent) {
     case 'done' || 'cancel':
-      return Draft(DraftKind.action, {'title': title}, intent: intent, target: findTask(ws, title), confidence: confidence);
+      return Draft(DraftKind.action, {'title': title}, intent: intent, target: findTask(ws, title), confidence: confidence, item: original);
     case 'reschedule':
-      return Draft(DraftKind.action, {'title': title, 'when': item['新时间']}, intent: intent, target: findTask(ws, title), confidence: confidence);
+      return Draft(DraftKind.action, {'title': title, 'when': item['新时间']}, intent: intent, target: findTask(ws, title), confidence: confidence, item: original);
     case 'query':
       final asked = item['问的时间'];
       final day = asked is String && When.parse(asked) != null ? When.dayOf(asked) : When.date(ws.now);
       final hits = ws.agenda().where((t) => When.dayOf(t.anchor!).compareTo(day) <= 0).toList();
-      return Draft(DraftKind.query, {'title': raw, 'day': day}, intent: intent, matches: hits, confidence: confidence);
+      return Draft(DraftKind.query, {'title': raw, 'day': day}, intent: intent, matches: hits, confidence: confidence, item: original);
   }
 
   final guessed = guessSpace(ws, raw, domain: item['领域'] as String?, fallback: space);
   var bucket = (item['分区'] ?? Bucket.inbox) as String;
   if (bucket == 'project') {
-    return Draft(DraftKind.project, {'name': title, 'space': guessed, 'raw': raw}, confidence: confidence, trail: trail);
+    return Draft(DraftKind.project, {'name': title, 'space': guessed, 'raw': raw}, confidence: confidence, trail: trail, item: original, guessedSpace: guessed);
   }
   if (!Bucket.all.contains(bucket)) bucket = Bucket.inbox;
   final when = item['时间'] as String?;
@@ -126,7 +136,7 @@ Draft draftFromItem(Workspace ws, Map<String, Object?> item, {String? space}) {
     }
   }
   fields.removeWhere((_, v) => v == null);
-  return Draft(DraftKind.task, fields, intent: intent, confidence: confidence, trail: trail);
+  return Draft(DraftKind.task, fields, intent: intent, confidence: confidence, trail: trail, item: original, guessedSpace: guessed);
 }
 
 /// 模型拿不准的草稿改放收集箱，等人来分。

@@ -59,6 +59,31 @@ Future<String?> askText(BuildContext context, {required String title, String ini
   );
 }
 
+/// 教它认一个空间或项目：一行一个例子。[name] 是分类的名字，[count] 是已经有几个例子。返回新写的例子。
+Future<List<String>> askExamples(BuildContext context, {required String name, required int count}) async {
+  final controller = TextEditingController();
+  final text = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('教它认「$name」'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('写几句属于「$name」的话，一行一句，三句起，越多越准。平时把任务放进来也算例子，现在有 $count 个。'),
+          const SizedBox(height: 12),
+          TextField(key: const Key('teach-text'), controller: controller, autofocus: true, minLines: 4, maxLines: 8, decoration: const InputDecoration(border: OutlineInputBorder())),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
+        FilledButton(key: const Key('teach-save'), onPressed: () => Navigator.pop(context, controller.text), child: const Text('教给它')),
+      ],
+    ),
+  );
+  return [for (final line in (text ?? '').split('\n')) if (line.trim().isNotEmpty) line.trim()];
+}
+
 Future<bool> confirm(BuildContext context, {required String title, String? body, String action = '确定'}) async =>
     await showDialog<bool>(
       context: context,

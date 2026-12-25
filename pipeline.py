@@ -39,7 +39,7 @@ class OnnxModel:
         return self
 
     def __call__(self, ids, mask):
-        cls, tok = self.sess.run(None, {"input_ids": ids.numpy(), "attention_mask": mask.numpy()})
+        cls, tok = self.sess.run(["cls", "tok"], {"input_ids": ids.numpy(), "attention_mask": mask.numpy()})
         return torch.from_numpy(cls), torch.from_numpy(tok)
 
 

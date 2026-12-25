@@ -106,6 +106,12 @@ class ProjectPage extends StatelessWidget {
                 case 'outcome':
                   final outcome = await askText(context, title: '做成什么样算完', initial: p.outcome ?? '');
                   if (outcome != null) ws.updateProject(id, {'outcome': outcome.isEmpty ? null : outcome});
+                case 'teach':
+                  final examples = await askExamples(context, name: p.name, count: ws.lessons.where((l) => l.project == id).length);
+                  for (final e in examples) {
+                    ws.teach(e, project: id, space: p.space);
+                  }
+                  if (examples.isNotEmpty && context.mounted) toast(context, '记住了 ${examples.length} 个例子');
                 case 'sub':
                   await _addProject(context, parent: id);
                 case 'delete':
@@ -120,6 +126,7 @@ class ProjectPage extends StatelessWidget {
             itemBuilder: (context) => [
               const PopupMenuItem(value: 'rename', child: Text('改名')),
               const PopupMenuItem(value: 'outcome', child: Text('写下做成什么样算完')),
+              const PopupMenuItem(key: Key('project-teach'), value: 'teach', child: Text('教它认这个项目')),
               if (ws.canHaveChildren(id)) const PopupMenuItem(value: 'sub', child: Text('加子项目')),
               const PopupMenuDivider(),
               for (final s in ProjectStatus.labels.entries)

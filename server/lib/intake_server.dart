@@ -15,6 +15,9 @@ import 'package:shelf_static/shelf_static.dart';
 
 /// 一次请求最多接受的字符数。模型本身只看前 128 个词，再长也没有意义。
 const maxTextLength = 2000;
+
+/// 一次最多给多少句算句向量。
+const maxEmbedTexts = 32;
 const _maxBodyBytes = 16 * 1024;
 // 一次同步最多这么大。新设备第一次全量推送时最大，几万条任务也到不了。
 const _maxSyncBytes = 32 * 1024 * 1024;
@@ -29,8 +32,9 @@ Analyzer loadAnalyzer(String modelDir) {
     final out = model.run({
       'input_ids': Tensor.int64(Int64List.fromList(ids), shape),
       'attention_mask': Tensor.int64(Int64List(ids.length)..fillRange(0, ids.length, 1), shape),
-    }, const ['cls', 'tok']);
-    return ModelOutput(out['cls']!.asFloatList(), out['tok']!.asFloatList());
+    }, modelOutputs);
+    final [cls, tok, emb, pool, hid] = [for (final name in modelOutputs) out[name]!.asFloatList()];
+    return ModelOutput(cls, tok, emb: emb, pool: pool, hid: hid);
   });
 }
 
@@ -68,7 +72,8 @@ const _maxFailures = 5;
 const _lockFor = Duration(minutes: 1);
 
 /// 接口：
-/// - `POST /api/analyze`：一句话 → 条目，模型在服务器上跑。不用登录。
+/// - `POST /api/analyze`：一句话 → 条目，模型在服务器上跑。不用登录。可带 `cuts`、`intent`、`detail`，含义见 [Analyzer.analyze]。
+/// - `POST /api/embed`：`{texts}` → `{vectors}`，句向量乘 127 取整。不用登录。
 /// - `POST /api/register`、`POST /api/login`：`{name, password, device?, invite?}` → `{token, name, feed}`。
 /// - `GET /api/me`、`POST /api/logout`、`POST /api/password`：带 `Authorization: Bearer <token>`。
 /// - `POST /api/sync`：设备推拉自己账号的数据，要登录。
@@ -193,8 +198,33 @@ Handler buildHandler(Analyzer analyzer, {String? webDir, Accounts? accounts, Str
       if (now == null) return _error(400, 'now 要写成 2026-12-24T10:00 这样的本地时间');
     }
     final watch = Stopwatch()..start();
-    final items = await analyzer.analyze(text, now: now);
+    final cuts = body['cuts'], intent = body['intent'];
+    if (cuts != null && (cuts is! List || cuts.any((c) => c is! int))) return _error(400, 'cuts 要写成整数列表');
+    if (intent != null && !intents.contains(intent)) return _error(400, 'intent 只能是 ${intents.join('、')}');
+    final items = await analyzer.analyze(text, now: now, cuts: (cuts as List?)?.cast<int>(), intent: intent as String?, detail: body['detail'] == true);
     return Response.ok(jsonEncode({'items': items, 'ms': watch.elapsedMicroseconds / 1000}), headers: _json);
+  }
+
+  // 句向量：网页端拿来找相近的旧句子。
+  Future<Response> embed(Request request) async {
+    final Object? body;
+    try {
+      body = await _readJson(request, _maxBodyBytes * 4);
+    } on _TooLarge {
+      return _error(413, '请求太大');
+    } on FormatException {
+      return _error(400, '请求体不是合法的 JSON');
+    }
+    final texts = body is Map ? body['texts'] : null;
+    if (texts is! List || texts.length > maxEmbedTexts || texts.any((t) => t is! String || t.runes.length > maxTextLength)) return _error(400, '需要 texts，最多 $maxEmbedTexts 句');
+    return Response.ok(
+      jsonEncode({
+        'vectors': [
+          for (final t in texts) [for (final x in await analyzer.embed(t as String)) (x * 127).round()],
+        ],
+      }),
+      headers: _json,
+    );
   }
 
   return (Request request) async {
@@ -224,6 +254,8 @@ Handler buildHandler(Analyzer analyzer, {String? webDir, Accounts? accounts, Str
         return request.method == 'GET' ? calendar(request) : _error(405, '只接受 GET');
       case 'api/analyze':
         return post(analyze);
+      case 'api/embed':
+        return post(embed);
     }
     if (path.startsWith('api/')) return _error(404, '没有这个接口');
     return static == null ? Response.notFound('没有找到网页文件，先在 app/ 下执行 flutter build web') : static(request);

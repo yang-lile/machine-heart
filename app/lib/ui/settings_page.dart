@@ -2,6 +2,7 @@ import 'package:heart_core/heart_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_model.dart';
+import '../learning.dart';
 import '../selftest.dart';
 import 'account_form.dart';
 import 'common.dart';
@@ -175,6 +176,18 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 if (model.calendars.supported) IconButton(key: Key('space-calendar-${s.name}'), tooltip: '选系统日历', icon: const Icon(Icons.event_outlined), onPressed: () => _chooseCalendar(s)),
                 IconButton(
+                  key: Key('space-teach-${s.name}'),
+                  tooltip: '教它认',
+                  icon: const Icon(Icons.school_outlined),
+                  onPressed: () async {
+                    final examples = await askExamples(context, name: s.name, count: ws.lessons.where((l) => l.space == s.id).length);
+                    for (final e in examples) {
+                      ws.teach(e, space: s.id);
+                    }
+                    if (examples.isNotEmpty && context.mounted) toast(context, '记住了 ${examples.length} 个例子');
+                  },
+                ),
+                IconButton(
                   tooltip: '改名',
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () async {
@@ -206,6 +219,8 @@ class _SettingsPageState extends State<SettingsPage> {
             },
           ),
         ),
+        heading('越用越准'),
+        const _LearningPanel(),
         heading('模型'),
         Text(
           model.engine == null ? (model.engineError == null ? '加载中…' : '没能加载：${model.engineError}') : '${model.engine!.label}。拆句子、分盒子、认时间和人的是一个 880 万参数的小模型。',
@@ -221,6 +236,77 @@ class _SettingsPageState extends State<SettingsPage> {
         Text(
           '机心 · machine heart\n「有机械者必有机事，有机事者必有机心。」——《庄子·天地》\n取巧的心思本是贬义，这个应用就是那条捷径本身。',
           style: TextStyle(color: scheme.onSurfaceVariant, height: 1.6),
+        ),
+      ],
+    );
+  }
+}
+
+const _headNames = {
+  'intent': '意思',
+  'act': '要做的事还是资料',
+  'single': '一步能不能做完',
+  'two': '两分钟内能不能做完',
+  'mine': '该谁做',
+  'spec': '有没有约定时间',
+  'ctx': '情境',
+  'est': '时长',
+  'domain': '工作还是生活',
+  'imp': '重要度',
+  'title': '标题',
+  'seg': '切分',
+};
+
+/// 学了多少、上次重训的结果，以及重训和忘掉的入口。
+class _LearningPanel extends StatelessWidget {
+  const _LearningPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final model = Scope.of(context), l = model.learner, scheme = Theme.of(context).colorScheme, muted = TextStyle(color: scheme.onSurfaceVariant);
+    final last = l.last, adopted = [for (final r in last?.report ?? const []) if (r.adopted) r];
+    final String training;
+    if (l.progress case final p?) {
+      training = p < 1 ? '重训中，准备样本 ${(p * 100).round()}%…' : '重训中，正在计算…';
+    } else if (l.trainError != null) {
+      training = '重训没成功：${l.trainError}';
+    } else if (last != null) {
+      training = '${When.human(When.dateTime(last.at), model.ws.now)}用 ${last.lessons} 句重训过。${adopted.isEmpty ? '没有哪一项明显变好，所以还用出厂的。' : '变准后换上的：${adopted.map((r) => '${_headNames[r.name]}（验证时多对 ${r.fixed - r.broken} 句）').join('、')}。'}';
+    } else {
+      training = l.known < Learner.firstTraining ? '再记 ${Learner.firstTraining - l.known} 句就可以重训模型。' : '还没有重训过。';
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('记住了 ${l.known} 句，其中你纠正过 ${l.corrected} 处。遇到差不多的句子、又犯同样的错时，会照你的改法来。', key: const Key('learn-count'), style: muted),
+        if (l.canTrain) ...[
+          const SizedBox(height: 8),
+          Text(training, key: const Key('learn-training'), style: l.trainError == null ? muted : TextStyle(color: scheme.error)),
+          if (l.progress case final p?) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator(value: p < 1 ? p : null)),
+          SwitchListTile(
+            key: const Key('learn-auto'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('自动重训'),
+            subtitle: const Text('每多记 ${Learner.nextTraining} 句，在后台重训一次'),
+            value: l.auto,
+            onChanged: (on) => l.auto = on,
+          ),
+        ],
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [
+            if (l.canTrain) FilledButton.tonal(key: const Key('learn-train'), onPressed: l.progress != null || l.known < Learner.firstTraining ? null : l.train, child: const Text('现在重训')),
+            OutlinedButton(
+              key: const Key('learn-forget'),
+              onPressed: l.known == 0 || l.progress != null
+                  ? null
+                  : () async {
+                      if (await confirm(context, title: '忘掉学过的一切？', body: '判断会变回出厂的样子，已有的任务不受影响。登录了账号的话，其他设备也会一起忘掉。', action: '忘掉')) await l.forget();
+                    },
+              child: const Text('全部忘掉'),
+            ),
+          ],
         ),
       ],
     );

@@ -36,7 +36,27 @@ void main() {
     print('${rows.length} 句，平均每句 ${(watch.elapsedMilliseconds / rows.length).toStringAsFixed(1)} 毫秒');
   }, timeout: const Timeout(Duration(minutes: 5)));
 
+  test('指定切分和意图；句向量', () async {
+    Future<Map> ok(Object body, [String path = 'api/analyze']) async {
+      final res = await post(body, path: path);
+      expect(res.statusCode, 200);
+      return jsonDecode(await res.readAsString()) as Map;
+    }
+
+    final one = (await ok({'text': '买牛奶，取快递', 'cuts': [0], 'detail': true}))['items'] as List;
+    expect(one.single['起点'], 0);
+    final done = (await ok({'text': '周报', 'intent': 'done'}))['items'] as List;
+    expect(done.single['意图'], 'done');
+    final vectors = (await ok({'texts': ['买牛奶，取快递', '周报']}, 'api/embed'))['vectors'] as List;
+    expect(vectors, hasLength(2));
+    expect(vectors.first, one.single['向量']);
+  });
+
   test('拒绝不合法的请求', () async {
+    expect((await post({'text': '开会', 'cuts': '0'})).statusCode, 400);
+    expect((await post({'text': '开会', 'intent': 'fly'})).statusCode, 400);
+    expect((await post({'texts': '开会'}, path: 'api/embed')).statusCode, 400);
+    expect((await post({'texts': List.filled(33, '开会')}, path: 'api/embed')).statusCode, 400);
     expect((await post('不是 json')).statusCode, 400);
     expect((await post({'txt': 'x'})).statusCode, 400);
     expect((await post({'text': '   '})).statusCode, 400);

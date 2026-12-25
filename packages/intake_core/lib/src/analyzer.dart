@@ -5,7 +5,9 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'heads.dart';
 import 'timeparse.dart';
 import 'tokenizer.dart';
 
@@ -16,24 +18,38 @@ const estimates = [2, 10, 30, 60, 120, 240];
 const domains = ['work', 'life'];
 const importances = ['low', 'normal', 'high'];
 
-const _heads = [('intent', 6), ('act', 3), ('single', 2), ('two', 2), ('mine', 2), ('spec', 2), ('ctx', 5), ('est', 6), ('domain', 2), ('imp', 3)];
-
 /// 句级输出的宽度（各分类头拼在一起）。
 const clsWidth = 33;
 
 /// 字级输出每个词的宽度：标题 BIO 3 + 实体 BIO 7 + 是否一件事的起点 2。
 const tokWidth = 12;
-const _nTitle = 3, _nEnt = 7;
 const _entTypes = ['TIME', 'PER', 'LOC'];
 
 /// 置信度低于它的条目会带一条「把握不大」的提示。
 const lowConfidence = 0.6;
 
 /// 模型一次前向的输出：[cls] 长 [clsWidth]，[tok] 长 `词数 × tokWidth`。
+///
+/// 后三项可以没有：[emb] 是 [embWidth] 维的单位句向量；[pool]（长 [hiddenWidth]）和
+/// [hid]（长 `词数 × hiddenWidth`）是句级、字级输出头的输入，用个人输出头或重训时才需要。
 class ModelOutput {
-  const ModelOutput(this.cls, this.tok);
+  const ModelOutput(this.cls, this.tok, {this.emb, this.pool, this.hid});
   final List<double> cls;
   final List<double> tok;
+  final Float32List? emb, pool, hid;
+}
+
+/// 模型文件里各输出的名字，顺序和 [ModelOutput] 的字段一致。
+const modelOutputs = ['cls', 'tok', 'emb', 'pool', 'hid'];
+const embWidth = 128, hiddenWidth = 256;
+
+/// 一句话在模型里的样子，重训输出头用。
+class SentenceFeatures {
+  const SentenceFeatures(this.offsets, this.pool, this.hid);
+
+  /// 每个词对应原文的 [起, 止)（按码点）；特殊词为 (0, 0)。
+  final List<(int, int)> offsets;
+  final Float32List pool, hid;
 }
 
 /// 跑一次模型。[ids] 是含 [CLS]、[SEP] 的词编号，注意力掩码全 1。
@@ -42,12 +58,13 @@ typedef Infer = Future<ModelOutput> Function(List<int> ids);
 typedef _Span = (int, int, String);
 
 class _Prediction {
-  _Prediction(this.chars, this.labels, this.conf, this.spans, this.seg);
+  _Prediction(this.chars, this.labels, this.conf, this.spans, this.seg, this.emb);
   final List<String> chars;
   final Map<String, int> labels;
   final Map<String, double> conf;
   final List<_Span> spans;
   final List<int> seg;
+  final Float32List? emb;
 }
 
 int _argmax(List<double> a, int from, int n) {
@@ -139,28 +156,48 @@ class Analyzer {
   final Map<String, int> vocab;
   final Infer infer;
 
+  /// 用这个人的纠正重训出来的输出头，替换掉出厂的同名头。null 或没有包含的头用出厂的。
+  PersonalHeads? personal;
+
   /// 由词表列表（下标即编号）构造。
   factory Analyzer.fromVocabList(List<String> list, Infer infer) => Analyzer({for (var i = 0; i < list.length; i++) list[i]: i}, infer);
 
-  Future<_Prediction> _predict(String text) async {
+  Future<(Encoded, ModelOutput)> _run(String text) async {
     final enc = tokenize(text, vocab);
     final out = await infer(enc.ids);
     final n = enc.ids.length;
     if (out.cls.length != clsWidth || out.tok.length != n * tokWidth) {
       throw StateError('模型输出形状不对：cls ${out.cls.length}，tok ${out.tok.length}，词数 $n');
     }
+    return (enc, out);
+  }
+
+  /// 重训用的特征。模型没有给出 pool、hid 时抛 [StateError]。
+  Future<SentenceFeatures> features(String text) async {
+    final (enc, out) = await _run(text);
+    final pool = out.pool, hid = out.hid;
+    if (pool == null || hid == null) throw StateError('这个模型不带重训用的输出');
+    return SentenceFeatures(enc.offsets, pool, hid);
+  }
+
+  /// 只要句向量。
+  Future<Float32List> embed(String text) async => (await _run(text)).$2.emb ?? (throw StateError('这个模型不带句向量输出'));
+
+  Future<_Prediction> _predict(String text, {bool plain = false}) async {
+    var (enc, out) = await _run(text);
+    final n = enc.ids.length;
+    final mine = personal;
+    if (!plain && mine != null) out = mine.apply(out, n);
     final labels = <String, int>{}, conf = <String, double>{};
-    var at = 0;
-    for (final (name, width) in _heads) {
-      labels[name] = _argmax(out.cls, at, width);
-      conf[name] = _softmaxMax(out.cls, at, width);
-      at += width;
+    for (final h in clsHeads) {
+      labels[h.name] = _argmax(out.cls, h.at, h.width);
+      conf[h.name] = _softmaxMax(out.cls, h.at, h.width);
     }
     final title = <int>[], ent = <int>[], seg = <int>[];
     for (var i = 0; i < n; i++) {
-      title.add(_argmax(out.tok, i * tokWidth, _nTitle));
-      ent.add(_argmax(out.tok, i * tokWidth + _nTitle, _nEnt));
-      seg.add(_argmax(out.tok, i * tokWidth + _nTitle + _nEnt, 2));
+      title.add(_argmax(out.tok, i * tokWidth + titleHead.at, titleHead.width));
+      ent.add(_argmax(out.tok, i * tokWidth + entHead.at, entHead.width));
+      seg.add(_argmax(out.tok, i * tokWidth + segHead.at, segHead.width));
     }
     var ts = _spansFromBio(title, enc.offsets, const ['TITLE']);
     if (ts.length > 1) {
@@ -172,7 +209,7 @@ class Analyzer {
       final (a, b) = enc.offsets[i];
       if (a != b && seg[i] == 1) starts.add(a);
     }
-    return _Prediction(enc.chars, labels, conf, [...ts, ..._spansFromBio(ent, enc.offsets, _entTypes)], starts.toList()..sort());
+    return _Prediction(enc.chars, labels, conf, [...ts, ..._spansFromBio(ent, enc.offsets, _entTypes)], starts.toList()..sort(), out.emb);
   }
 
   String _title(List<String> chars, List<_Span> spans) {
@@ -192,7 +229,7 @@ class Analyzer {
     return t.isEmpty ? chars.join() : t;
   }
 
-  Map<String, Object> _item(_Prediction p, DateTime now) {
+  Map<String, Object> _item(_Prediction p, DateTime now, {String? force, int? start}) {
     final chars = p.chars, lab = p.labels;
     final text = chars.join();
     final sorted = [...p.spans]..sort((x, y) => x.$1 != y.$1 ? x.$1 - y.$1 : x.$2 - y.$2);
@@ -203,11 +240,11 @@ class Analyzer {
       return null;
     }
 
-    final intent = intents[lab['intent']!];
+    final intent = force ?? intents[lab['intent']!];
     final timeText = first('TIME');
     final due = timeText == null ? null : parseTime(timeText, now);
     final item = <String, Object?>{'原话': text, '意图': intent, '标题': _title(chars, p.spans)};
-    final used = ['intent'];
+    final used = [if (force == null) 'intent'];
     switch (intent) {
       case 'done':
         item['操作'] = '找到这件事，标成完成';
@@ -250,9 +287,14 @@ class Analyzer {
         }
         item.addAll({'分区': bucket, '依据': trail});
     }
-    final conf = used.map((h) => p.conf[h]!).reduce(math.min);
+    final conf = used.map((h) => p.conf[h]!).fold(1.0, math.min);
     item['置信度'] = (conf * 100).round() / 100;
     if (conf < lowConfidence) item['提示'] = '把握不大，建议交给大模型或留在收集箱';
+    if (start != null) {
+      item['起点'] = start;
+      final emb = p.emb;
+      if (emb != null) item['向量'] = [for (final x in emb) (x * 127).round()];
+    }
     return {
       for (final e in item.entries)
         if (e.value != null) e.key: e.value!,
@@ -261,15 +303,21 @@ class Analyzer {
 
   /// 分析一句话。返回的每个条目是有序的「字段名 → 值」，字段名和 Python 版一致。
   /// [now] 用来换算「明天」「周五」这类相对时间，不传取当前本地时间。
-  Future<List<Map<String, Object>>> analyze(String text, {DateTime? now}) async {
+  ///
+  /// 用户说模型弄错了的时候：[cuts] 指定每件事从第几个字开始（`[0]` 就是整句当一件事），
+  /// [intent] 指定意图（[intents] 之一）。[plain] 不用个人输出头，自检时用。
+  /// [detail] 时每个条目多两个字段：「起点」（从第几个字开始）和「向量」（句向量乘 127 取整）。
+  Future<List<Map<String, Object>>> analyze(String text, {DateTime? now, List<int>? cuts, String? intent, bool plain = false, bool detail = false}) async {
     now ??= DateTime.now();
-    final first = await _predict(text);
-    final cuts = [...first.seg, first.chars.length];
-    if (cuts.length == 2) return [_item(first, now)];
+    if (intent != null && !intents.contains(intent)) throw ArgumentError.value(intent, 'intent');
+    final first = await _predict(text, plain: plain);
+    final n = first.chars.length;
+    final starts = cuts == null ? first.seg : (<int>{0, ...cuts.where((c) => c > 0 && c < n)}.toList()..sort());
+    if (starts.length == 1) return [_item(first, now, force: intent, start: detail ? 0 : null)];
     final out = <Map<String, Object>>[];
-    for (var i = 0; i + 1 < cuts.length; i++) {
-      final piece = first.chars.sublist(cuts[i], cuts[i + 1]).join().replaceAll(_edge, '');
-      if (piece.isNotEmpty) out.add(_item(await _predict(piece), now));
+    for (final (i, from) in starts.indexed) {
+      final piece = first.chars.sublist(from, i + 1 < starts.length ? starts[i + 1] : n).join().replaceAll(_edge, '');
+      if (piece.isNotEmpty) out.add(_item(await _predict(piece, plain: plain), now, force: intent, start: detail ? from : null));
     }
     return out;
   }
