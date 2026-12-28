@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:heart_core/heart_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/device_calendar.dart';
 import '../platform/files.dart';
 import 'common.dart';
 import 'task_card.dart';
@@ -31,7 +32,6 @@ class AgendaPage extends StatelessWidget {
       final r = importIcs(model.ws, text, space: model.space ?? model.ws.spaces.firstOrNull?.id);
       toast(context, [
         '新增 ${r.added} 条，更新 ${r.updated} 条',
-        if (r.recurring.isNotEmpty) '${r.recurring.length} 个重复事件只取了第一次',
         if (r.skipped > 0) '${r.skipped} 个没有时间的跳过了',
       ].join('；'));
     } catch (e) {
@@ -41,10 +41,10 @@ class AgendaPage extends StatelessWidget {
 
   Future<void> _push(BuildContext context) async {
     final model = Scope.read(context);
-    if (!model.ws.spaces.any((s) => s.calendar != null)) return toast(context, '先到「设置 → 空间」里给空间选一个系统日历');
+    if (model.ws.calendarLinks.isEmpty) return toast(context, '先到「设置 → 空间」里给空间选一个系统日历');
     try {
-      final n = await model.calendars.push(model.ws);
-      if (context.mounted) toast(context, n == 0 ? '系统日历已经是最新的' : '系统日历里更新了 $n 个事件');
+      final r = await model.syncCalendars();
+      if (context.mounted) toast(context, r.pushed + r.pulled == 0 ? '两边已经一致' : '写进系统日历 ${r.pushed} 处，从系统日历收回 ${r.pulled} 处');
     } catch (e) {
       if (context.mounted) toast(context, '$e');
     }
@@ -102,7 +102,7 @@ class AgendaPage extends StatelessWidget {
               children: [
                 OutlinedButton.icon(key: const Key('export-ics'), onPressed: () => _export(context), icon: const Icon(Icons.ios_share, size: 18), label: const Text('导出 .ics')),
                 OutlinedButton.icon(key: const Key('import-ics'), onPressed: () => _import(context), icon: const Icon(Icons.file_open_outlined, size: 18), label: const Text('导入 .ics')),
-                if (model.calendars.supported) OutlinedButton.icon(key: const Key('push-calendar'), onPressed: () => _push(context), icon: const Icon(Icons.event_available, size: 18), label: const Text('写入系统日历')),
+                if (model.calendars.supported) OutlinedButton.icon(key: const Key('push-calendar'), onPressed: () => _push(context), icon: const Icon(Icons.event_available, size: 18), label: const Text('同步系统日历')),
                 if (model.syncOn) OutlinedButton.icon(key: const Key('feed'), onPressed: () => _feed(context), icon: const Icon(Icons.rss_feed, size: 18), label: const Text('订阅地址')),
               ],
             ),

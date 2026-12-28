@@ -12,3 +12,4 @@ setup.log
 !app/assets/model/*.onnx
 .dart_tool/
 tatoeba.txt
+deploy/deploy.env

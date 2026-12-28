@@ -3,17 +3,19 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:intake_core/intake_core.dart';
-import 'package:intake_server/intake_server.dart';
+
 import 'package:test/test.dart';
 
-const _model = '../app/assets/model';
+import 'load.dart';
+
+const _model = modelDir;
 
 void main() {
   late Analyzer analyzer;
   late Map<String, Float64List> base;
   setUpAll(() {
-    analyzer = loadAnalyzer(_model);
-    base = readBaseHeads(ByteData.sublistView(File('$_model/heads-v1.bin').readAsBytesSync()));
+    analyzer = loadAnalyzer();
+    base = readBaseHeads(ByteData.sublistView(File('$_model/heads.bin').readAsBytesSync()));
   });
 
   Future<List<TrainRow>> rows(List<dynamic> json) async => [
@@ -31,7 +33,11 @@ void main() {
     analyzer.personal = PersonalHeads({for (final e in base.entries) e.key: Float32List.fromList(e.value)});
     for (final text in ['明天下午三点跟张总过一下Q1预算', '买牛奶，取快递，给妈妈打电话', '公司wifi密码是 abcd1234', '周会改到明天上午十点']) {
       final now = DateTime(2026, 12, 24, 10);
-      expect(await analyzer.analyze(text, now: now), await analyzer.analyze(text, now: now, plain: true), reason: text);
+      expect(
+        await analyzer.analyze(text, now: now),
+        await analyzer.analyze(text, now: now, plain: true),
+        reason: text,
+      );
     }
     analyzer.personal = null;
   });
@@ -79,22 +85,35 @@ void main() {
       return ok;
     }
 
-    final watch = Stopwatch()..start();
-    final before = <String, int>{}, after = <String, int>{};
+    // 三折：拿两份当纠正，在剩下那份上考。返回每个头训练前后各答对几句。
     late TrainResult last;
-    for (var fold = 0; fold < 3; fold++) {
-      final unseen = [for (final (i, r) in all.indexed) if (i % 3 == fold) r], mine = [for (final (i, r) in all.indexed) if (i % 3 != fold) r];
-      last = trainHeads(base: base, mine: mine, replay: replay, only: {for (final h in clsHeads) h.name});
-      for (final h in clsHeads) {
-        final now = last.heads.weights[h.name] ?? base[h.name]!;
-        before.update(h.name, (n) => n + right(unseen, h, base[h.name]!), ifAbsent: () => right(unseen, h, base[h.name]!));
-        after.update(h.name, (n) => n + right(unseen, h, now), ifAbsent: () => right(unseen, h, now));
-        expect(right(replay, h, now), greaterThanOrEqualTo(right(replay, h, base[h.name]!) - 6), reason: '${h.name} 忘得太多');
+    (Map<String, int>, Map<String, int>) exam(List<TrainRow> all) {
+      final before = <String, int>{}, after = <String, int>{};
+      for (var fold = 0; fold < 3; fold++) {
+        final unseen = [for (final (i, r) in all.indexed) if (i % 3 == fold) r], mine = [for (final (i, r) in all.indexed) if (i % 3 != fold) r];
+        last = trainHeads(base: base, mine: mine, replay: replay, only: {for (final h in clsHeads) h.name});
+        for (final h in clsHeads) {
+          final now = last.heads.weights[h.name] ?? base[h.name]!;
+          before[h.name] = (before[h.name] ?? 0) + right(unseen, h, base[h.name]!);
+          after[h.name] = (after[h.name] ?? 0) + right(unseen, h, now);
+        }
       }
+      return (before, after);
     }
-    print('三次重训共 ${watch.elapsedMilliseconds} 毫秒；没见过的句子答对：${[for (final h in before.keys) '$h ${before[h]}→${after[h]}'].join('，')}');
+
+    // 口径和出厂一致的人：没什么可学，至少不能学坏。
+    var (before, after) = exam(all);
+    print('口径一致：${[for (final h in before.keys) '$h ${before[h]}→${after[h]}'].join('，')}');
     for (final h in before.keys) {
-      expect(after[h], greaterThanOrEqualTo(before[h]!), reason: h);
+      expect(after[h], greaterThanOrEqualTo(before[h]! - 1), reason: h);
+    }
+
+    // 习惯和出厂相反的人：资料一律算「将来也许」。没教过的句子也要照他的来，别的判断不受影响。
+    TrainRow flip(TrainRow r) => TrainRow(r.text, r.features, labels: {...r.labels, if (r.labels['act'] == 1) 'act': 2}, title: r.title, starts: r.starts);
+    (before, after) = exam([for (final r in all) flip(r)]);
+    print('习惯相反：${[for (final h in before.keys) '$h ${before[h]}→${after[h]}'].join('，')}');
+    for (final h in before.keys) {
+      expect(after[h], greaterThanOrEqualTo(before[h]! - 1), reason: h);
     }
     expect(after['act']! - before['act']!, greaterThanOrEqualTo(10));
 

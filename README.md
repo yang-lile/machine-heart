@@ -10,7 +10,7 @@
 
 拆出来的东西会自动放进盒子：收集箱、下一步、等待、日程、将来也许、资料。应用本身是一个完整的待办：看板、项目和子项目、个人 / 公司 / 家庭三个空间、直接点选的时间和时间段、和系统日历互通、多台设备之间同步，详见[应用](#应用)。
 
-模型还是概念验证的水平：意图、时间这些已经比较稳，标题和多件事切分还不够好，详见[效果](#效果)。所以拆出来的每一条都可以先改再收，拿不准的会落进收集箱。
+模型不会每次都对：意图、资料还是待办、多件事切分已经比较稳，标题和预估时长还差一些，详见[效果](#效果)。所以拆出来的每一条都可以先改再收，拿不准的会落进收集箱。
 
 ## 结构
 
@@ -20,19 +20,20 @@
                                                                               │
                                              归到空间、对上已有的任务 ◄────────┘
                                                         │
-                    本地库（SQLite）◄── 格子（字段级，后写的赢）──► 同步服务端 ──► 其他设备、日历订阅
+                    本地库（SQLite）◄── 格子（字段级，后写的赢）──► 服务端（Go）──► 其他设备、CalDAV、日历订阅
                     └──────────────── packages/heart_core（纯 Dart）────────────────┘
 ```
 
 | 目录 | 内容 |
 | --- | --- |
 | `app/` | Flutter 应用（Material 3）。原生平台把模型打进安装包，在本机的后台线程里跑，数据存在本机的 SQLite；网页端不带模型也不存数据，都在服务器上 |
-| `server/` | Dart 服务：托管网页，在服务器上跑同一个模型，并负责多设备同步和日历订阅 |
-| `packages/intake_core/` | 分词、解码、时间换算、分区。纯 Dart，应用和服务端共用，不依赖任何推理库 |
+| `server/` | Go 服务，一个静态链接的可执行文件：托管网页、在服务器上跑同一个模型、多设备同步、CalDAV、日历订阅 |
+| `deploy/` | 部署到一台跑 Docker + Caddy 的服务器 |
+| `packages/intake_core/` | 分词、解码、时间换算、分区，和设备上的重训。纯 Dart，不依赖任何推理库；`server/intake/` 是它的 Go 版，两边用同一份夹具对拍 |
 | `packages/heart_core/` | 数据模型（任务、项目、空间）、盒子、同步协议、iCalendar 读写、把模型输出变成入盒动作。纯 Dart，没有运行时依赖 |
-| `packages/heart_sqlite/` | 上面那套数据在 SQLite 里的落地：应用的本地库和服务端的库 |
+| `packages/heart_sqlite/` | 应用本地库的 SQLite 落地 |
 | 根目录的 `*.py`、`data/` | 造数据、训练、导出 ONNX、Python 版的端到端流程 |
-| `tools/dump_fixture.py` | 从 Python 版导出对拍夹具和应用里的模型文件 |
+| `tools/` | `release_model.py` 发布新模型并写[成绩单](docs/models)；其余是它用到的导出脚本，和下载网页兜底字体的脚本 |
 | `web/` | 早期实验：纯静态网页，浏览器下载模型后用 wasm 运行。和 `app/` 的网页端是两回事 |
 
 模型只负责分类和圈出片段，不生成文字，所以不会编内容。「明天」「周五」换算成日期、按 GTD 五问决定放进哪个清单，都是确定的规则。
@@ -55,24 +56,30 @@
 
 例子存在你自己的库里，登录了账号就跟着同步，不会发给别人；重训的结果留在各台设备上。网页端有前两层，没有重训。在设置里可以全部忘掉，变回出厂的样子。效果见[个人化](#个人化)。
 
-**日历。** 任务以本地这份为准，日历是它的投影，有三条路：
+**日历。** 机心的服务端本身就是一个 CalDAV 服务器，每个空间是一个日历，两边随时互通：
 
-- 导出 / 导入 `.ics` 文件（RFC 5545）。Apple 日历、Google 日历、Outlook 都认。导入的事件按 UID 对应，重复导入不会多出一份。
-- 手机上直接写进系统日历（Android、iOS，用的是 [device_calendar_plus](https://pub.dev/packages/device_calendar_plus)），每个空间可以指定写到哪个日历；改了时间再写一次会更新原来那条。系统日历再由手机上的账号（小米云、Google、DAVx⁵ 接的 CalDAV）同步出去。
-- 开了同步以后，服务端提供一个订阅地址（`/api/calendar.ics`），在任何日历软件里订阅即可，由日历软件定时来取。
+- iPhone、iPad、Mac：系统设置 → 日历 → 账户 → 添加账户 → 其他 → CalDAV，填服务器地址、机心的用户名和密码。
+- Android：用 [DAVx⁵](https://www.davx5.com) 连，连上后小米日历、Google 日历这些读系统日历的应用都看得到。
+- 只读的地方（比如 Google 日历网页版）用订阅地址。
+
+在日历里改时间、改名、新建、删除，都会落到任务上（删掉的进回收箱，还能找回来）。日历软件写进来的内容原样留着，机心改了哪一项就只换那一行，提醒、参与人这些机心用不到的东西不会丢。截止时间是单独一条「截止：…」。
+
+不想自己搭服务端的话，手机上还可以直接和系统日历双向同步（用 [device_calendar_plus](https://pub.dev/packages/device_calendar_plus)），每个空间指定一个日历。它和 CalDAV 二选一，同时开会出现两份。
+
+任务可以重复：每天、每个工作日、每周、每月、每年，从日历里带来的更复杂的规则也认。做完一次就滚到下一次。`.ics` 文件（RFC 5545）可以导出、导入，时区和夏令时按文件里的定义换算。
 
 **同步。** 每条数据拆成「哪条记录的哪个字段是什么值、什么时候写的」这样的格子，两台设备各改各的字段不会互相覆盖，改了同一个字段则后写的赢。不联网也能用，联上以后自动补齐。服务端是自己搭的，带一个简单的账号系统，见[网页端和同步](#网页端和同步)。
 
 ## 各平台情况
 
-设置页里有「自检」：用内置的 242 句跑一遍，和 Python 版的参考输出逐字段比对。下表的「通过」指的是这个自检在该平台上零差异。
+设置页里有「自检」：用内置的 251 句跑一遍，和 Python 版的参考输出逐字段比对。下表的「通过」指的是这个自检在该平台上零差异。
 
 | 平台 | 模型在哪跑 | 验证情况 |
 | --- | --- | --- |
 | macOS | 本机 | 通过（Apple M2，平均每句 18 毫秒）；发布包 79 MB |
-| iOS | 本机 | 模拟器上通过（平均每句 27 毫秒）；发布构建能出包（52 MB）；真机没测 |
+| iOS | 本机 | 模拟器上通过（平均每句 24 毫秒）；真机没测 |
 | Android | 本机 | 真机上通过（arm64，Android 17；发布包在 REDMI K90 Max 上平均每句 38 毫秒，调试构建在 Redmi K40 上 50 毫秒）；arm64 发布包 50 MB |
-| Web | 服务器 | 通过：网页产物里没有模型，页面经接口拿结果（服务器上平均每句 16 毫秒） |
+| Web | 服务器 | 通过：网页产物里没有模型，页面经接口拿结果 |
 | Windows | 本机 | CI 上通过（GitHub 的 windows-latest 机器上构建并跑完自检）；没有在实体机上手动试过 |
 | Linux | 本机 | CI 上通过（ubuntu-latest，虚拟显示下构建并跑完自检）；没有在实体机上手动试过 |
 
@@ -82,12 +89,16 @@
 
 | 平台 | 验证情况 |
 | --- | --- |
-| Android | 虚拟机（Android 15）上跑通：一句话入盒并落库、登录账号后和服务端同步、收到另一台设备的改动、新建系统日历并写入事件（定时的和跨天整天的；改了再写是更新原来那条）；arm64 发布包 55 MB |
+| Android | 虚拟机（Android 15）上跑通：一句话入盒并落库、登录账号后和服务端同步、收到另一台设备的改动 |
 | macOS | 集成测试通过（一句话入盒，换一个数据库连接读回来）；文件对话框没有手动点过 |
-| Web | 无头浏览器里跑通：没登录时是登录页，登录后和 Android 虚拟机看到同一份数据，没有请求模型文件 |
-| iOS、Windows、Linux | 没有在本地验证，以 CI 为准；iOS 的系统日历权限没有实测 |
+| Web | 无头浏览器里跑通：没登录时是登录页，登录后和手机看到同一份数据，没有请求模型文件 |
+| iOS | 模拟器（iOS 27）上跑通：入盒落库、本机重训、和系统日历双向同步（定时的、跨天的、重复的） |
+| CalDAV | 用 vdirsyncer 和 Python 的 caldav 库连过：建、改、删、重复事件展开、增量同步、新建日历 |
+| Windows、Linux | 没有在本地验证，以 CI 为准 |
 
-应用和服务端跑模型用的都是纯 Dart 写的 ONNX 运行时（[onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)），没有任何原生库，所以六个平台是同一份代码、同一种构建方式。换成 ONNX Runtime 原生库能再快 3–5 倍，代价是每种 CPU 架构多 20–35 MB、系统版本要求更高，实测数据和做法见 [docs/native-onnxruntime.md](docs/native-onnxruntime.md)。
+应用跑模型用的是纯 Dart 写的 ONNX 运行时（[onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)），没有任何原生库，所以五个原生平台是同一份代码、同一种构建方式。换成 ONNX Runtime 原生库能再快 3–5 倍，代价是每种 CPU 架构多 20–35 MB、系统版本要求更高，实测数据和做法见 [docs/native-onnxruntime.md](docs/native-onnxruntime.md)。
+
+服务端的前向计算是用 Go 直接写的，只从同一个模型文件里读权重。它原来是 Dart 写的，换成 Go 后在同一台 2 核服务器上，每句从 57 毫秒降到 18 毫秒左右，内存从 91 MB 降到 45 MB，部署只剩一个文件。
 
 ## 运行
 
@@ -105,25 +116,30 @@ fvm flutter test integration_test -d macos   # 在该平台上跑自检
 
 ```bash
 cd app && fvm flutter build web --release --no-web-resources-cdn
-cd ../server && fvm dart run bin/server.dart --port 8080
+cd ../server && go run .
 # 打开 http://localhost:8080 ，也可以带上句子：http://localhost:8080/?q=买牛奶，取快递
 ```
 
-服务端的参数（也可以用同名的大写环境变量）：
+服务端用环境变量配置，`go run . help` 能看到全部：
 
-| 参数 | 含义 |
+| 变量 | 含义 |
 | --- | --- |
-| `--port`、`--host` | 监听的端口和地址 |
-| `--model` | 模型目录，默认 `../app/assets/model` |
-| `--web` | 网页目录，默认 `../app/build/web` |
-| `--db` | 数据库文件，默认 `heart.db`：账号，和每个账号各自的一份数据 |
-| `--invite` | 邀请码。设了以后，凭它可以继续注册新账号（比如给家人各开一个） |
+| `HEART_ADDR` | 监听地址，默认 `:8080` |
+| `HEART_DB` | 数据库文件，默认 `data/heart.db`：账号，和每个账号各自的一份数据 |
+| `HEART_MODEL`、`HEART_WEB` | 模型目录和网页目录，默认指向 `app/` 里的 |
+| `HEART_FONTS` | 网页兜底字体的目录，用 `python3 tools/fetch_fallback_fonts.py` 下载；没有就用 Google Fonts |
+| `HEART_INVITE` | 邀请码。设了以后，凭它可以继续注册新账号（比如给家人各开一个） |
+| `TZ` | 日历里的时间按哪个时区换算 |
+
+忘了密码：`heart passwd <用户名>`。另外还有 `users`、`delete-user`、`backup`。
+
+部署：把 `deploy/deploy.env.example` 复制成 `deploy/deploy.env` 填好，然后 `deploy/release.sh 1.1.0`。它在本机交叉编译、构建网页，传到服务器打成镜像，自动备份、换版本、配好 Caddy 的 HTTPS。
 
 **账号。** 应用里在「设置 → 账号和同步」填服务器地址，注册或登录。没设邀请码时，只有第一个账号能注册，之后注册自动关闭——自己部署、自己用的话什么都不用配。各账号的数据互相看不见。
 
 - 原生应用不登录也能用，数据只在本机；登录后本机已有的内容会并入账号。退出登录不删本机数据。
 - 网页端必须登录，数据只在服务器上，浏览器里不留。
-- 密码在服务器上只存加盐散列（PBKDF2-HMAC-SHA256）；登录后设备拿到的是随机令牌，库里也只存它的散列。同一用户名连续输错 5 次锁 1 分钟。
+- 密码在服务器上只存加盐散列（PBKDF2-HMAC-SHA256）；登录后设备拿到的是随机令牌，库里也只存它的散列。同一地址对同一用户名连续输错 5 次锁 1 分钟。
 - 日历订阅地址里带的是一个只能读日程的订阅密钥，不是登录令牌。改密码会让其他设备全部退出，订阅地址也跟着换。
 
 `--no-web-resources-cdn` 是让网页用自己服务器上的渲染引擎，不去 Google 的 CDN 拉；不加的话连不上 gstatic.com 时页面是白的。
@@ -145,17 +161,18 @@ curl -X POST http://localhost:8080/api/analyze -H 'content-type: application/jso
 | `POST /api/logout`、`GET /api/me`、`POST /api/password` | 带 `Authorization: Bearer <token>`；改密码是 `{name, password, new}` |
 | `POST /api/sync` | 设备同步自己账号的数据，要登录 |
 | `GET /api/calendar.ics?key=<feed>&space=<空间>` | 给日历软件订阅 |
+| `/dav/` | CalDAV，用户名和密码就是机心的账号 |
 | `POST /api/embed` | `{texts}` → `{vectors}`，句向量，网页端用来找相近的旧句子；不用登录 |
 
-账号系统是够自己和家人用的那种简单：没有邮箱验证，忘了密码只能直接改库；分析接口不用登录；服务端自己不做 HTTPS，放到公网请在前面加一层反向代理，否则密码是明文传的。
+账号系统是够自己和家人用的那种简单：没有邮箱验证，忘了密码要在服务器上重设；分析接口不用登录；服务端自己不做 HTTPS，放到公网请在前面加一层反向代理（部署脚本用的是 Caddy），否则密码是明文传的。
 
 ### 测试
 
 ```bash
-cd packages/intake_core && fvm dart test   # 和 Python 版逐字段对拍（不加载模型）
+cd packages/intake_core && fvm dart test   # 真跑模型，和 Python 版逐字段对拍；重训、认新分类
 cd packages/heart_core && fvm dart test    # 数据模型、同步、iCalendar、入盒
 cd packages/heart_sqlite && fvm dart test  # SQLite 落地
-cd server && fvm dart test                 # 服务器上真跑模型，再对拍；同步和订阅接口
+cd server && go test ./...                 # 真跑模型，和 Python 版逐字段对拍；账号、同步、CalDAV
 cd app && fvm flutter test                 # 界面
 ```
 
@@ -167,7 +184,7 @@ cd app && fvm flutter test                 # 界面
 - 一句话里有几件事时，先整句跑一遍找出每件事的起点，切开后每段再跑一遍。
 - 在 Apple M2 上从头训练一次约 5 分钟。
 
-应用和服务端用的是未量化的模型（`app/assets/model/intake-v1.onnx`，35 MB）。量化到 9 MB 也能跑，但**量化不是无损的**：约四分之一的句子有某个字段和未量化版不同，集中在模型本来就拿不准的句子上，而且不同运行时上的量化结果彼此也有出入，没法逐字段对拍。
+应用和服务端用的是未量化的模型（`app/assets/model/intake.onnx`，36 MB）。量化到 9 MB 也能跑，但**量化不是无损的**：约四分之一的句子有某个字段和未量化版不同，集中在模型本来就拿不准的句子上，而且不同运行时上的量化结果彼此也有出入，没法逐字段对拍。
 
 ## 数据
 
@@ -176,15 +193,27 @@ cd app && fvm flutter test                 # 界面
 | 文件 | 条数 | 来源 | 用途 |
 | --- | --- | --- | --- |
 | `gen_data.py` 生成的 `data/train.jsonl` | 45000 | 任务库 + 模板拼出来的 | 训练 |
-| `data/llm/info_mark.txt`、`ops_query.txt`、`multi.txt` | 1110 | 大模型按 `data/GUIDE.md` 写的自然句子 | 训练（重复 4 次） |
+| `data/llm/` 下的五个文件（`blind_test.txt` 除外） | 1831 | 大模型按 `data/GUIDE.md` 写的自然句子 | 训练（重复 4 次） |
 | `data/test_hand.txt` | 150 | 手写 | 测试；调模型时看过它的错例，分数偏乐观 |
 | `data/llm/blind_test.txt` | 300 | 另一位标注者独立写的 | 盲测；只看总分，没看过错例 |
 
-「新增」这一大类目前只有模板数据，没有自然句子，这是盲测分数偏低的主要原因之一。
+1.2.0 之前，「新增」这一大类只有模板数据。补上 482 句自然说法、再把旧数据里多件事的切点统一以后，盲测分数全面上升，见下面。
 
 ## 效果
 
-v0 只用模板数据，v1 加了自然句子（仓库里的模型是 v1）。
+仓库里现在是 **1.2.0**，逐项对比和训练数据见它的[成绩单](docs/models/1.2.0.md)。盲测集上的主要变化：
+
+| 项目 | 1.1.0 | 1.2.0 |
+| --- | --- | --- |
+| 意图 | 252 / 279 | 263 / 279 |
+| 要做的事 / 资料 / 将来也许 | 195 / 225 | 220 / 225 |
+| 该谁做 | 166 / 180 | 175 / 180 |
+| 标题完全一致 | 103 / 169 | 114 / 169 |
+| 多件事切分全对 | 14 / 21 | 18 / 21 |
+
+以后每个版本都走 `tools/release_model.py`：逐句和上一版比，任何一项明显变差、或者盲测上没有明显变好，就不发布。
+
+更早的两版：v0 只用模板数据，v1（即 1.1.0）加了 1110 句自然句子。
 
 | 指标 | v0 手写 | v1 手写 | v0 盲测 | v1 盲测 |
 | --- | --- | --- | --- | --- |
@@ -213,29 +242,23 @@ v0 只用模板数据，v1 加了自然句子（仓库里的模型是 v1）。
 
 ### 个人化
 
-拿盲测集的 300 句当成某一个人的纠正（标注者和训练数据不是同一位，口径确实不同），三折交叉：用 200 句重训，在没见过的 100 句上测，三次合计。
+拿 300 句别人写的句子当成某一个人的纠正，三折交叉：用 200 句重训，在没见过的 100 句上测，三次合计。
 
-| 判断 | 出厂 | 重训后 |
-| --- | --- | --- |
-| 意图 | 252 / 279 | 257 / 279 |
-| 要做的事 / 资料 / 将来也许 | 195 / 225 | 212 / 225 |
-| 其余八项 | – | 不变（没有显著变好，没换） |
-
+- **习惯和出厂的约定相反**（把资料一律算「将来也许」）：没教过的句子从 206 / 225 对升到 221 / 225，其余九项判断不受影响。
+- **口径和出厂的一致**：没什么可学，各项不变。在更弱的 1.1.0 上，同样的做法能把「资料 / 将来也许」从 195 提到 212。
 - 只训输出头，不动编码器。试过连编码器一起训（末 1 层、末 2 层、全部），新句子上没有更好，多件事切分反而明显变差。
-- 标题和切分靠 200 句纠正没有学出进步，还是要靠更多训练数据。
-- 认自定义分类：四个生活类别（副业、装修、考研、健身），每类 3 个例子认得出 24%，9 个例子 49%；认成别的类 3% / 11%，普通事被误认 2% / 9%。认不出的就按原来的规则归，放进盒子前都能改。
-- 模型文件多了一个句向量头（约 1 MB）：在冻结的编码器上向 [bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) 蒸馏得到，原有输出一个字都没变。
+- 标题和切分靠 200 句纠正没有学出进步，要靠出厂模型的训练数据。设置里可以把纠正导出成训练数据的格式，交给 `train.py --extra`。
+- 认自定义分类：四个生活类别（副业、装修、考研、健身），每类 3 个例子认得出 19%，9 个例子 48%；认成别的类 3% / 13%，普通事被误认 2% / 10%。认不出的就按原来的规则归，放进盒子前都能改。
+- 模型文件里有一个句向量头（约 1 MB）：在冻结的编码器上向 [bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) 蒸馏得到。
 
 ### 已知问题
 
 - 「设计稿已经催过小周了，她说周五给」这类「已经做过某事、现在在等」的句子，分区能判成等待，但标题抽不干净。
 - 长句里用「对了」「另外」转折、宾语又放在前面时，切分点偶尔切错。
 - 「回邮件」「打电话问一句」算不算 2 分钟内，模型和标注都拿不稳。
-- 地点边界（「健身房」只标出「房」）。
-- 时间规则不认「明年」这类说法，认不出时只保留原文、不给日期。
-- 网页端的中文字体由 Flutter 在运行时从 Google Fonts 拉取，网络不通时可能显示成方块。
+- 说「明年」但没说几月，认不出具体日期，只保留原文。
+- 日历里单独改过重复事件的某一次，日历软件之间能互通，但机心里只显示整个系列。
 - 出厂模型只分工作 / 生活两类，「家庭」这个空间靠规则、记住的人和你给的例子来判断。
-- 日历没有做 CalDAV 双向同步：别的日历软件里改了事件，要重新导入 `.ics` 才会回来。重复事件只导入第一次；带时区的事件按本机时区理解。
 - 应用允许明文 HTTP 连接同步服务端（方便在局域网里自己搭）。
 
 ## 重新训练出厂模型
@@ -245,26 +268,23 @@ Python 部分用 [uv](https://docs.astral.sh/uv/) 管理依赖。
 ```bash
 uv sync
 uv run python gen_data.py                       # 造训练数据
-uv run python train.py --out runs/v1 --epochs 5 \
-  --extra data/llm/info_mark.txt data/llm/ops_query.txt data/llm/multi.txt --extra-repeat 4
+uv run python train.py --out runs/v3 --epochs 5 --extra-repeat 4 \
+  --extra data/llm/{info_mark,ops_query,multi,add_natural,multi_natural}.txt   # 也可以加上从应用里导出的纠正
 curl -sL https://downloads.tatoeba.org/exports/per_language/cmn/cmn_sentences.tsv.bz2 | bunzip2 | cut -f3 > tatoeba.txt
-uv run python distill_emb.py --corpus tatoeba.txt --steps 1500   # 训练句向量头
-uv run python export_onnx.py --run runs/v1      # 导出 ONNX，顺带量化并出对比报告
-uv run python pipeline.py --run runs/v1 "明天下午三点跟张总过预算"
-uv run python tools/dump_fixture.py runs/v1     # 更新应用里的模型、词表和对拍夹具
-uv run python tools/dump_training.py runs/v1    # 更新设备上重训用的出厂输出头和回放样本
+uv run python distill_emb.py --run runs/v3 --corpus tatoeba.txt --steps 1500   # 训练句向量头
+uv run python tools/release_model.py --old runs/v2 --new runs/v3 --version 1.3.0 --note "这版改了什么"
 ```
 
-换了模型之后，Dart 侧的测试和各平台的自检都会拿新夹具重新对拍。
+最后一步会逐句对比新旧两版、写成绩单，达标了才更新应用里的模型和对拍夹具。权重变了就必须换版本号：应用靠它判断个人输出头和句向量要不要重算。
 
 ## 许可
 
 代码和仓库里的模型权重以 [GPL-2.0](LICENSE) 发布。
 
-模型是在 `uer/chinese_roberta_L-4_H-256` 上微调得到的，这个基座模型的页面和 UER-py 仓库都没有写明许可条款；要把权重用到别处，请自行向原作者确认。训练数据全部是合成的。
+模型是在 `uer/chinese_roberta_L-4_H-256` 上微调得到的。这个基座模型的页面没有写许可条款，它所属的 UER-py 项目代码是 Apache-2.0；自由软件基金会认为 Apache-2.0 与 GPL-2.0 不兼容，而这份许可是否覆盖模型权重并不明确。要把权重用到别处，请自行向原作者确认。训练数据全部是合成的。
 
 ## 致谢
 
 - 基座模型：[UER-py](https://github.com/dbiir/UER-py) 的 `chinese_roberta_L-4_H-256`。
 - 句向量的老师：[bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5)（MIT）；蒸馏语料：[Tatoeba](https://tatoeba.org) 的中文句子（CC-BY 2.0），仓库里不含原文。
-- 推理：[onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)。训练和导出用 PyTorch、Transformers、ONNX Runtime。
+- 推理：应用用 [onnx_runtime_dart](https://pub.dev/packages/onnx_runtime_dart)，服务端用 [Gonum](https://www.gonum.org) 的矩阵乘法。训练和导出用 PyTorch、Transformers、ONNX Runtime。

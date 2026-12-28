@@ -1,6 +1,6 @@
 """导出设备上重训输出头要用的东西。在仓库根目录运行：python tools/dump_training.py [run 目录]
 
-- app/assets/model/heads-v1.bin：出厂的输出头，小端 float32，依次是 cls 权重（33×256）、cls 偏置、tok 权重（12×256）、tok 偏置。
+- app/assets/model/heads.bin：出厂的输出头，小端 float32，依次是 cls 权重（33×256）、cls 偏置、tok 权重（12×256）、tok 偏置。
 - app/assets/model/replay.json：回放样本。重训时和用户的纠正混在一起，免得学了新的忘了旧的。
 """
 import json
@@ -17,7 +17,7 @@ from pipeline import load  # noqa: E402
 run = sys.argv[1] if len(sys.argv) > 1 else "runs/v1"
 model, _, _ = load(run)
 out = Path("app/assets/model")
-np.concatenate([t.detach().numpy().astype("<f4").ravel() for t in (model.cls.weight, model.cls.bias, model.tok.weight, model.tok.bias)]).tofile(out / "heads-v1.bin")
+np.concatenate([t.detach().numpy().astype("<f4").ravel() for t in (model.cls.weight, model.cls.bias, model.tok.weight, model.tok.bias)]).tofile(out / "heads.bin")
 
 random.seed(1)
 natural = sum((load_hand(f"data/llm/{f}") for f in ("info_mark.txt", "ops_query.txt", "multi.txt")), [])
@@ -41,4 +41,4 @@ for r in load_hand("data/llm/blind_test.txt"):
     title = next(([a, b] for a, b, ty in r["spans"] if ty == "TITLE"), None)
     lessons.append(dict(x=r["text"], s=sorted(r["seg"]), c={h: v for h, v in r["labels"].items() if v is not None}, **({"t": title} if title else {})))
 random.Random(3).shuffle(lessons)
-Path("server/test/lessons.json").write_text(json.dumps(lessons, ensure_ascii=False, separators=(",", ":")))
+Path("packages/intake_core/test/lessons.json").write_text(json.dumps(lessons, ensure_ascii=False, separators=(",", ":")))

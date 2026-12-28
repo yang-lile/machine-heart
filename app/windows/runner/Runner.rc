@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "dev.todointake" "\0"
-            VALUE "FileDescription", "todo_intake" "\0"
+            VALUE "CompanyName", "top.eplab" "\0"
+            VALUE "FileDescription", "machine_heart" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "todo_intake" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 dev.todointake. All rights reserved." "\0"
-            VALUE "OriginalFilename", "todo_intake.exe" "\0"
-            VALUE "ProductName", "todo_intake" "\0"
+            VALUE "InternalName", "machine_heart" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 top.eplab. All rights reserved." "\0"
+            VALUE "OriginalFilename", "machine_heart.exe" "\0"
+            VALUE "ProductName", "machine_heart" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

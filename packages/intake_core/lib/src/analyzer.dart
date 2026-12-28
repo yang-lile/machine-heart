@@ -229,10 +229,27 @@ class Analyzer {
     return t.isEmpty ? chars.join() : t;
   }
 
+  // 模型有时只圈出地点的最后一个字（「健身房」的「房」），往左补成完整的词，碰到介词、标点、时间就停。
+  static List<_Span> _wholePlace(List<String> chars, List<_Span> spans) => [
+    for (final s in spans)
+      () {
+        var (a, b, t) = s;
+        if (t != 'LOC' || b - a != 1 || !'房店馆院站厅所园场室楼'.contains(chars[a])) return s;
+        bool busy(int i) => spans.any((o) => o.$3 != 'TITLE' && (o.$1, o.$2) != (s.$1, s.$2) && o.$1 <= i && i < o.$2);
+        while (a > 0 && b - a < 5) {
+          final c = chars[a - 1], code = c.runes.first;
+          if (code < 0x4e00 || code > 0x9fff || '去到在从回往来的了要和跟给把先再'.contains(c) || busy(a - 1)) break;
+          a--;
+        }
+        return (a, b, t);
+      }(),
+  ];
+
   Map<String, Object> _item(_Prediction p, DateTime now, {String? force, int? start}) {
     final chars = p.chars, lab = p.labels;
     final text = chars.join();
-    final sorted = [...p.spans]..sort((x, y) => x.$1 != y.$1 ? x.$1 - y.$1 : x.$2 - y.$2);
+    final spans = _wholePlace(chars, p.spans);
+    final sorted = [...spans]..sort((x, y) => x.$1 != y.$1 ? x.$1 - y.$1 : x.$2 - y.$2);
     String? first(String ty) {
       for (final s in sorted) {
         if (s.$3 == ty) return chars.sublist(s.$1, s.$2).join();
@@ -241,9 +258,14 @@ class Analyzer {
     }
 
     final intent = force ?? intents[lab['intent']!];
-    final timeText = first('TIME');
+    var timeText = first('TIME');
+    if (timeText != null) {
+      // 年份常被漏在片段外面，紧挨着的就并进来
+      final at = sorted.firstWhere((s) => s.$3 == 'TIME').$1;
+      timeText = '${RegExp(r'(?:20\d\d|明|来|后)年$').stringMatch(chars.sublist(0, at).join()) ?? ''}$timeText';
+    }
     final due = timeText == null ? null : parseTime(timeText, now);
-    final item = <String, Object?>{'原话': text, '意图': intent, '标题': _title(chars, p.spans)};
+    final item = <String, Object?>{'原话': text, '意图': intent, '标题': _title(chars, spans)};
     final used = [if (force == null) 'intent'];
     switch (intent) {
       case 'done':

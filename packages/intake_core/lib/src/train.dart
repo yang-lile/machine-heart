@@ -35,6 +35,10 @@ typedef TrainResult = ({PersonalHeads heads, List<HeadReport> report});
 const _folds = 4;
 // 离出厂权重越远罚得越重：纠正不多的时候，新头和出厂的差不多。
 const _pull = 0.003;
+// 出厂模型判错、用户改过来的句子更要紧，一句顶几句。
+const _correctionWeight = 4.0;
+// 回放样本里最多允许新错这么多。
+const _mayForget = 0.01;
 
 /// 读出厂的输出头（tools/dump_training.py 写的）：cls 权重、cls 偏置、tok 权重、tok 偏置。
 Map<String, Float64List> readBaseHeads(ByteData data) {
@@ -70,18 +74,19 @@ List<int>? _target(TrainRow r, Head h) {
   return [for (final (a, b) in offsets) a == b ? -1 : (a < e && b > s ? (a <= s ? 1 : 2) : 0)];
 }
 
-SoftmaxData _data(List<TrainRow> mine, List<TrainRow> replay, Head h) {
-  final xs = <(Float32List, int)>[], ys = <int>[], groups = [0, 0], from = <int>[];
+SoftmaxData _data(List<TrainRow> mine, List<TrainRow> replay, Head h, Float64List old) {
+  final xs = <(Float32List, int)>[], ys = <int>[], groups = [0.0, 0.0], from = <(int, double)>[];
   for (final (g, rows) in [mine, replay].indexed) {
     for (final r in rows) {
       final t = _target(r, h);
       if (t == null) continue;
+      final weight = g == 0 && !_right(r, h, old, t) ? _correctionWeight : 1.0;
       for (final (i, y) in t.indexed) {
         if (y < 0) continue;
         xs.add((h.perToken ? r.features.hid : r.features.pool, i));
         ys.add(y);
-        from.add(g);
-        groups[g]++;
+        from.add((g, weight));
+        groups[g] += weight;
       }
     }
   }
@@ -90,7 +95,22 @@ SoftmaxData _data(List<TrainRow> mine, List<TrainRow> replay, Head h) {
     x.setRange(n * hiddenWidth, (n + 1) * hiddenWidth, source, i * hiddenWidth);
   }
   // 纠正和回放各占一半分量，不管各有多少条。
-  return SoftmaxData(hiddenWidth, x, Int32List.fromList(ys), Float64List.fromList([for (final g in from) 1 / groups[g]]));
+  return SoftmaxData(hiddenWidth, x, Int32List.fromList(ys), Float64List.fromList([for (final (g, w) in from) w / groups[g]]));
+}
+
+int _answer(TrainRow r, Head h, Float64List w) => [for (var k = 0; k < h.width; k++) k].firstWhere((k) => _right(r, h, w, [k]));
+
+/// 用户的习惯和出厂约定相反的那些类：至少三次把它改成别的，而且改掉的比留着的多。
+/// 出厂的回放样本里这些类和他矛盾，拿来训练只会互相打架，也不该算「忘了」。
+Set<int> _overruled(List<TrainRow> mine, Head h, Float64List old) {
+  if (h.perToken) return const {};
+  final changed = <int, int>{}, kept = <int, int>{};
+  for (final r in mine) {
+    final want = r.labels[h.name]!, was = _answer(r, h, old);
+    kept.update(want, (n) => n + 1, ifAbsent: () => 1);
+    if (was != want) changed.update(was, (n) => n + 1, ifAbsent: () => 1);
+  }
+  return {for (final MapEntry(key: k, value: n) in changed.entries) if (n >= 3 && n > (kept[k] ?? 0)) k};
 }
 
 bool _right(TrainRow r, Head h, Float64List w, List<int> target) {
@@ -129,18 +149,20 @@ TrainResult trainHeads({required Map<String, Float64List> base, required List<Tr
       report.add((name: h.name, samples: rows.length, fixed: 0, broken: 0, adopted: false));
       continue;
     }
+    final overruled = _overruled(rows, h, old);
+    final replayed = overruled.isEmpty ? replay : [for (final r in replay) if (!overruled.contains(r.labels[h.name])) r];
     // 切分按「一件事」「几件事」分开计：只看总数的话，改好前者、弄坏后者也会显得进步了。
     final fixed = [0, 0], broken = [0, 0];
     var forgot = 0;
     for (var f = 0; f < _folds; f++) {
       List<TrainRow> keep(List<TrainRow> all, bool test) => [for (final (i, r) in all.indexed) if ((i % _folds == f) == test) r];
-      final w = fitSoftmax(_data(keep(rows, false), keep(replay, false), h), h.width, start: old, pull: _pull);
+      final w = fitSoftmax(_data(keep(rows, false), keep(replayed, false), h, old), h.width, start: old, pull: _pull);
       for (final r in keep(rows, true)) {
         final t = _target(r, h)!, was = _right(r, h, old, t), now = _right(r, h, w, t);
         final group = h.name == 'seg' && r.starts!.length > 1 ? 1 : 0;
         if (was != now) (now ? fixed : broken)[group]++;
       }
-      for (final r in keep(replay, true)) {
+      for (final r in keep(replayed, true)) {
         final t = _target(r, h);
         if (t == null) continue;
         final was = _right(r, h, old, t), now = _right(r, h, w, t);
@@ -149,9 +171,9 @@ TrainResult trainHeads({required Map<String, Float64List> base, required List<Tr
     }
     final up = fixed[0] + fixed[1], down = broken[0] + broken[1];
     // McNemar 检验：修好和弄坏的差距要大到不像碰运气（约 93% 把握），9 比 4 这种不算。
-    final ok = up > down && (up - down) * (up - down) > 3 * (up + down) && fixed[0] >= broken[0] && fixed[1] >= broken[1] && forgot <= math.max(1, replay.length * 0.01);
+    final ok = up > down && (up - down) * (up - down) > 3 * (up + down) && fixed[0] >= broken[0] && fixed[1] >= broken[1] && forgot <= math.max(1, replay.length * _mayForget);
     report.add((name: h.name, samples: rows.length, fixed: up, broken: down, adopted: ok));
-    if (ok) adopted[h.name] = Float32List.fromList(fitSoftmax(_data(rows, replay, h), h.width, start: old, pull: _pull));
+    if (ok) adopted[h.name] = Float32List.fromList(fitSoftmax(_data(rows, replayed, h, old), h.width, start: old, pull: _pull));
   }
   return (heads: PersonalHeads(adopted), report: report);
 }

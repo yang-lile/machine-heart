@@ -8,12 +8,37 @@ import os
 import time
 from pathlib import Path
 
+import onnx
 import torch
+from onnx import numpy_helper
 from onnxruntime.quantization import QuantType, quantize_dynamic
 
 from common import EmbHead, ExportModel, load_hand, read_jsonl
 from pipeline import OnnxModel, load
 from train import evaluate
+
+
+def name_weights(path, model):
+    """导出器会给线性层的权重起「onnx::MatMul_123」这种名字，换回 PyTorch 里的名字，别的语言才好直接读这个文件。
+
+    转置过的加 .T 后缀。只改名，不动数值和计算图。
+    """
+    graph = onnx.load(path)
+    known = {(v.shape, v.numpy().tobytes()): k for k, v in model.state_dict().items() if v.dtype == torch.float32}
+    known |= {(v.T.shape, v.T.contiguous().numpy().tobytes()): k + ".T" for k, v in model.state_dict().items() if v.dtype == torch.float32 and v.dim() == 2}
+    rename = {}
+    for t in graph.graph.initializer:
+        a = numpy_helper.to_array(t)
+        name = known.get((torch.Size(a.shape), a.tobytes()))
+        if name and name not in rename.values():
+            rename[t.name] = name
+            t.name = name
+    for node in graph.graph.node:
+        for i, x in enumerate(node.input):
+            node.input[i] = rename.get(x, x)
+    missing = [k for k in model.state_dict() if "position_ids" not in k and k not in rename.values() and k + ".T" not in rename.values()]
+    assert not missing, missing
+    onnx.save(graph, path)
 
 
 def bench(model, tok, texts, rounds=3):
@@ -42,9 +67,11 @@ if __name__ == "__main__":
     emb = EmbHead(model.enc.config.hidden_size)
     emb.load_state_dict(torch.load(run / "emb.pt", map_location="cpu"))  # 由 distill_emb.py 训练
     batch, seq = {0: "batch"}, {0: "batch", 1: "seq"}
-    torch.onnx.export(ExportModel(model, emb).eval(), (enc["input_ids"], enc["attention_mask"]), fp32, input_names=["input_ids", "attention_mask"],
+    whole = ExportModel(model, emb).eval()
+    torch.onnx.export(whole, (enc["input_ids"], enc["attention_mask"]), fp32, input_names=["input_ids", "attention_mask"],
                       output_names=ExportModel.OUTPUTS, opset_version=17, dynamo=False,
                       dynamic_axes=dict(input_ids=seq, attention_mask=seq, tok=seq, hid=seq, cls=batch, emb=batch, pool=batch))
+    name_weights(fp32, whole)
     if a.only_export:
         raise SystemExit
     quantize_dynamic(fp32, int8, weight_type=QuantType.QInt8)

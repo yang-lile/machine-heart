@@ -10,6 +10,9 @@ const _pm = {'下午', '晚上', '傍晚', '今晚', '明晚', '晚'};
 const _part = '(上午|下午|晚上|早上|中午|傍晚|凌晨|今晚|明晚|明早|今早)';
 
 final _digits = RegExp(r'^\d+$');
+final _reYear = RegExp(r'明年|来年|后年|(20\d\d)年');
+final _reMonthOnly = RegExp('$_num\\s*月(份?底)?');
+final _reMonthEdge = RegExp('$_num\\s*月份?(初|底)');
 final _reMonthDay = RegExp('$_num\\s*[月./]\\s*$_num[号日]?');
 final _reNextMonthDay = RegExp('下个?月$_num[号日]');
 final _reNextMonthStart = RegExp('下个?月初');
@@ -50,11 +53,38 @@ DateTime? _safe(int y, int m, int d) {
   return dt.month == m && dt.day == d ? dt : null;
 }
 
+// 已经知道是哪一年：几月几号、几月初 / 底、年初 / 底。只说了年份返回 null。
+DateTime? _yearDate(int y, String s) {
+  var m = _reMonthDay.firstMatch(s);
+  if (m != null) return _safe(y, _n(m[1]!), _n(m[2]!));
+  m = _reMonthOnly.firstMatch(s);
+  if (m != null) {
+    final mo = _n(m[1]!);
+    if (mo < 1 || mo > 12) return null;
+    return m[2] != null ? DateTime.utc(y, mo + 1, 0) : DateTime.utc(y, mo, 1);
+  }
+  if (s.contains('底')) return DateTime.utc(y, 12, 31);
+  if (s.contains('初') || s.contains('元旦')) return DateTime.utc(y, 1, 1);
+  return null;
+}
+
 /// 找到了日期模式就返回（日期可能因不合法而为 null）；没有任何模式命中返回 `(false, null)`。
 (bool, DateTime?) _date(String s, DateTime today) {
   final y = today.year, mo = today.month, d = today.day;
   final (ny, nm) = mo < 12 ? (y, mo + 1) : (y + 1, 1);
-  var m = _reMonthDay.firstMatch(s);
+  var m = _reYear.firstMatch(s);
+  if (m != null) return (true, _yearDate(m[1] != null ? int.parse(m[1]!) : y + (m[0] == '后年' ? 2 : 1), s.replaceRange(m.start, m.end, '')));
+  m = _reMonthEdge.firstMatch(s);
+  if (m != null) {
+    final a = _n(m[1]!);
+    if (a >= 1 && a <= 12) {
+      for (final year in [y, y + 1]) {
+        final t = m[2] == '初' ? DateTime.utc(year, a, 1) : DateTime.utc(year, a + 1, 0);
+        if (!t.isBefore(today)) return (true, t);
+      }
+    }
+  }
+  m = _reMonthDay.firstMatch(s);
   if (m != null) {
     final a = _n(m[1]!), b = _n(m[2]!);
     if (a >= 1 && a <= 12 && b >= 1 && b <= 31) {

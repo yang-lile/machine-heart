@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'cell.dart';
@@ -51,6 +52,13 @@ class Workspace {
     missing.forEach(_put);
     store.write(missing, dirty: false);
   }
+
+  /// 只记在本机、不同步的一张小表。
+  Map<String, Object?> readMetaMap(String key) => switch (jsonDecode(store.meta(key) ?? '{}')) {
+    final Map<String, Object?> m => m,
+    _ => {},
+  };
+  void writeMetaMap(String key, Map<String, Object?> value) => store.setMeta(key, value.isEmpty ? null : jsonEncode(value));
 
   String newId() => List.generate(16, (_) => _random.nextInt(16).toRadixString(16)).join();
 
@@ -130,6 +138,15 @@ class Workspace {
 
   void updateTask(String id, Map<String, Object?> fields) {
     final f = {...fields};
+    // 重复的事做完的是这一次，不是整件事；后面没有了才算整件做完。
+    final t = task(id);
+    if (f['status'] == Status.done && t?.rrule != null) {
+      final current = t!.next(now);
+      if (current != null) {
+        f['doneThrough'] = current.start;
+        if (Task(id, {...t.fields, 'doneThrough': current.start}).next(now) != null) f.remove('status');
+      }
+    }
     if (f.containsKey('status')) f['doneAt'] = f['status'] == Status.done ? When.dateTime(now) : null;
     set('task', id, f);
   }
@@ -143,12 +160,15 @@ class Workspace {
     return a.created != b.created ? a.created.compareTo(b.created) : a.id.compareTo(b.id);
   }
 
+  // 重复的事列接下来的那一次。它的时间是算出来的，要改原来那条请用 [task] 取。
+  List<Task> _upcoming(Iterable<Task> all) => [for (final t in all) ?t.next(now)]..sort(_byAnchor);
+
   /// 某个盒子里没做完的事。[space] 传 null 看全部空间。
   List<Task> inBucket(String bucket, {String? space}) =>
-      tasks.where((t) => t.bucket == bucket && !t.done && (space == null || t.space == space)).toList()..sort(_byAnchor);
+      _upcoming(tasks.where((t) => t.bucket == bucket && !t.done && (space == null || t.space == space)));
 
   /// 有时间的、还没做完的事，按时间排。
-  List<Task> agenda({String? space}) => tasks.where((t) => t.open && t.anchor != null && (space == null || t.space == space)).toList()..sort(_byAnchor);
+  List<Task> agenda({String? space}) => _upcoming(tasks.where((t) => t.open && t.anchor != null && (space == null || t.space == space)));
 
   // ── 项目 ──
 

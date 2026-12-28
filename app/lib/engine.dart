@@ -7,6 +7,9 @@ abstract class IntakeEngine {
   /// 给人看的一句说明，比如「本机运行」。
   String get label;
 
+  /// 模型版本，见 assets/model/model.json。
+  String get modelVersion;
+
   /// 每个条目是有序的「字段名 → 值」。[now] 用来换算相对时间，不传取当前本地时间。
   /// 其余参数的含义见 [Analyzer.analyze]。
   Future<List<Map<String, Object>>> analyze(String text, {DateTime? now, List<int>? cuts, String? intent, bool plain = false, bool detail = false});

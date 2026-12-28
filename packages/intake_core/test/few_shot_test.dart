@@ -4,12 +4,14 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:intake_core/intake_core.dart';
-import 'package:intake_server/intake_server.dart';
+
 import 'package:test/test.dart';
+
+import 'load.dart';
 
 void main() {
   test('给几个例子就能认自定义分类：例子越多认出越多，普通事很少被误认', () async {
-    final analyzer = loadAnalyzer('../app/assets/model');
+    final analyzer = loadAnalyzer();
     final data = jsonDecode(File('test/few_shot.json').readAsStringSync()) as Map<String, dynamic>;
     final classes = (data['classes'] as Map).cast<String, List<dynamic>>();
     final vec = <String, Float32List>{};
@@ -21,7 +23,9 @@ void main() {
     for (final shots in [3, 9]) {
       var right = 0, wrong = 0, asked = 0, mistaken = 0, others = 0;
       for (var trial = 0; trial < 10; trial++) {
-        final shuffled = {for (final c in classes.entries) c.key: [...c.value]..shuffle(random)};
+        final shuffled = {
+          for (final c in classes.entries) c.key: [...c.value]..shuffle(random),
+        };
         final other = [...data['other'] as List]..shuffle(random);
         final model = FewShot.fit([
           for (final c in shuffled.entries) ...[(vec[c.key]!, c.key), for (final t in c.value.take(shots)) (vec[t]!, c.key)],

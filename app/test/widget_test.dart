@@ -9,9 +9,9 @@ import 'package:http/testing.dart';
 import 'package:intake_core/intake_core.dart' show PersonalHeads, TrainResult;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:todo_intake/app_model.dart';
-import 'package:todo_intake/engine.dart';
-import 'package:todo_intake/main.dart';
+import 'package:machine_heart/app_model.dart';
+import 'package:machine_heart/engine.dart';
+import 'package:machine_heart/main.dart';
 
 final _now = DateTime(2026, 12, 24, 10);
 
@@ -19,6 +19,10 @@ final _now = DateTime(2026, 12, 24, 10);
 class _FakeEngine implements IntakeEngine {
   @override
   String get label => '测试用';
+
+  @override
+  String get modelVersion => version;
+  String version = '1';
 
   static const _known = <String, Map<String, Object>>{
     '明天下午三点跟张总过预算': {'意图': 'add', '标题': '跟张总过预算', '时间': '2026-12-25T15:00', '预估分钟': 60, '领域': 'work', '情境': '无', '重要度': 'normal', '分区': 'calendar', '置信度': 0.95},
@@ -502,5 +506,52 @@ void main() {
     expect(engine.personal, isNull);
     expect(model.ws.lessons, isEmpty);
     expect(find.text('再记 30 句就可以重训模型。'), findsOneWidget);
+  });
+
+  testWidgets('换了模型版本：旧的输出头不用了，标记要重训；纠正能导出成训练数据', (tester) async {
+    final model = await _model();
+    model.ws.rememberDraft(draftFromItem(model.ws, {'原话': '周末去公园', '意图': 'add', '标题': '去公园', '分区': 'next', '情境': '外出', '重要度': 'normal', '预估分钟': 60}));
+    model.ws.rememberCuts('买菜做饭', [0, 2], was: [0]);
+    await tester.pumpAndSettle();
+    await model.learner.train();
+    expect(model.learner.outdated, isFalse);
+
+    final newer = _FakeEngine()..version = '2';
+    final again = AppModel(ws: Workspace(model.ws.store, node: 'test', now: () => _now), prefs: await SharedPreferences.getInstance(), engine: Future.value(newer), autoSync: false);
+    await tester.pumpAndSettle();
+    expect(newer.personal, isNull);
+    expect(again.learner.outdated, isTrue);
+
+    final lines = [for (final l in again.learner.exportLessons().trim().split('\n')) jsonDecode(l) as Map<String, dynamic>];
+    final one = lines.firstWhere((l) => l['text'] == '周末去公园'), cut = lines.firstWhere((l) => l['text'] == '买菜做饭');
+    expect(one['labels'], containsPair('intent', 'add'));
+    expect(one['spans'], [[2, 5, 'TITLE']]);
+    expect(cut['seg'], [0, 2]);
+  });
+
+  testWidgets('给日程设每周重复；在日程里做完一次，下一次还在', (tester) async {
+    final model = await _model();
+    model.ws.addTask({'title': '组会', 'bucket': Bucket.calendar, 'start': '2026-12-24T15:00', 'end': '2026-12-24T16:00'});
+    await _open(tester, model, size: const Size(420, 1600));
+    await tester.tap(find.byKey(const Key('nav-日程')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('组会'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('不重复'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('每周').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('今天 15:00–16:00'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('done-组会')));
+    await tester.pumpAndSettle();
+    expect(find.text('12月31日 15:00–16:00'), findsOneWidget);
+    // 点开编辑的是原来那条，不会把整个系列挪到下一次
+    await tester.tap(find.text('组会'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit-save')));
+    await tester.pumpAndSettle();
+    expect(model.ws.tasks.single.start, '2026-12-24T15:00');
   });
 }

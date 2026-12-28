@@ -31,7 +31,7 @@ const _commonThings = [
   '重构流水线', '买牛奶', '取快递', '开组会', '给妈妈打电话', '交电费', '订机票', '回复客户邮件', '报销差旅费', '看牙医', '洗车', '买菜做饭', '修电脑', '带孩子去公园', '续签护照', '准备生日礼物',
 ];
 
-const _headsKey = 'learn.heads', _modelId = 'intake-v1';
+const _headsKey = 'learn.heads';
 
 /// 从用户的纠正里学。三件事，由快到慢：
 ///
@@ -80,13 +80,15 @@ class Learner extends ChangeNotifier {
   Map<String, dynamic>? get _saved {
     final raw = ws.store.meta(_headsKey);
     if (raw == null) return null;
-    final json = jsonDecode(raw) as Map<String, dynamic>;
-    return json['model'] == _modelId ? json : null; // 换过模型，旧的输出头就不能用了
+    return jsonDecode(raw) as Map<String, dynamic>;
   }
+
+  /// 换了模型版本：旧的输出头是照旧模型训的，不能接着用，得用同样的纠正重训一次。
+  bool get outdated => _saved != null && _engine != null && _saved!['model'] != _engine!.modelVersion;
 
   Future<void> attach(IntakeEngine engine) async {
     _engine = engine;
-    final heads = _saved?['heads'];
+    final heads = outdated ? null : _saved?['heads'];
     if (heads is Map && engine.canTrain) await engine.usePersonal(PersonalHeads.fromJson(heads.cast<String, Object?>()));
     if (background) unawaited(_warm().then((_) => _maybeTrain()).catchError((Object _) {}));
   }
@@ -106,8 +108,9 @@ class Learner extends ChangeNotifier {
     for (final t in want) {
       final id = lessonId(t);
       if (_vectors.containsKey(id)) continue;
-      final saved = ws.store.meta('vec.$_modelId.$id');
-      saved == null ? missing.add(t) : _vectors[id] = _unpack(Int8List.sublistView(base64.decode(saved)));
+      // 存的时候带上模型版本，换了模型就重算。
+      final saved = (ws.store.meta('vec.$id') ?? '').split('|');
+      saved.length == 2 && saved[0] == engine.modelVersion ? _vectors[id] = _unpack(Int8List.sublistView(base64.decode(saved[1]))) : missing.add(t);
     }
     for (var i = 0; i < missing.length; i += 16) {
       final part = missing.sublist(i, i + 16 > missing.length ? missing.length : i + 16);
@@ -115,7 +118,7 @@ class Learner extends ChangeNotifier {
       for (final (n, t) in part.indexed) {
         final id = lessonId(t);
         _vectors[id] = _unpack(vectors[n]);
-        ws.store.setMeta('vec.$_modelId.$id', base64.encode(Uint8List.sublistView(Int8List.fromList(vectors[n]))));
+        ws.store.setMeta('vec.$id', '${engine.modelVersion}|${base64.encode(Uint8List.sublistView(Int8List.fromList(vectors[n])))}');
       }
     }
     if (missing.isNotEmpty) _stale = true;
@@ -265,27 +268,41 @@ class Learner extends ChangeNotifier {
   }
 
   void _maybeTrain() {
-    if (!auto || !canTrain || progress != null || known < firstTraining || sinceTraining < nextTraining) return;
+    if (!auto || !canTrain || progress != null || known < firstTraining || (sinceTraining < nextTraining && !outdated)) return;
     unawaited(train());
   }
 
-  /// 拿来重训的样本：最近的 800 句，加上切分。
-  List<TrainText> trainingRows() {
+  /// 拿来重训的样本：最近的 800 句，加上切分。[all] 时不限条数。
+  List<TrainText> trainingRows({bool all = false}) {
     final rows = <TrainText>[];
     final lessons = ws.lessons..sort((a, b) => b.updated.compareTo(a.updated));
-    for (final l in lessons.take(800)) {
+    for (final l in lessons.take(all ? lessons.length : 800)) {
       final labels = lessonLabels(l, intents: intents, contexts: contexts, estimates: estimates, importances: importances);
       if (labels.isEmpty) continue;
       final at = l.title == null ? -1 : l.text.indexOf(l.title!);
       final from = at < 0 ? 0 : l.text.substring(0, at).runes.length;
       rows.add((text: l.text, labels: labels, title: at < 0 ? null : (from, from + l.title!.runes.length), starts: const [0]));
     }
-    for (final c in ws.cutLessons.take(400)) {
+    for (final c in ws.cutLessons.take(all ? ws.cutLessons.length : 400)) {
       // 整句当一件事的，上面已经有一条同样的了。
       if (c.starts.length > 1) rows.add((text: c.text, labels: const {}, title: null, starts: c.starts));
     }
     return rows;
   }
+
+  /// 导出成训练数据的格式（一行一条 JSON），可以直接交给 `train.py --extra`。
+  String exportLessons() => [
+    for (final r in trainingRows(all: true))
+      jsonEncode({
+        'text': r.text,
+        'labels': {...r.labels, if (r.labels['intent'] case final i?) 'intent': intents[i]},
+        'spans': [if (r.title case (final a, final b)?) [a, b, 'TITLE']],
+        'seg': r.starts ?? const [0],
+        // 时间、人、地点没有逐字的纠正，训练时跳过，别当成「没有」。
+        'no_ent': true,
+        if (r.title == null) 'has_title': false,
+      }),
+  ].map((l) => '$l\n').join();
 
   Future<void> train() async {
     final engine = _engine;
@@ -306,7 +323,7 @@ class Learner extends ChangeNotifier {
       ws.store.setMeta(
         _headsKey,
         jsonEncode({
-          'model': _modelId,
+          'model': engine.modelVersion,
           'at': at.toIso8601String(),
           'lessons': count,
           'heads': result.heads.toJson(),

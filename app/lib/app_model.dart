@@ -213,8 +213,45 @@ class AppModel extends ChangeNotifier {
     if (kIsWeb) reloadPage();
   }
 
+  // ── 系统日历 ──
+
+  Timer? _calendarTimer;
+  bool _calendarBusy = false;
+  String? calendarError;
+
+  /// 和系统日历双向同步一次。
+  Future<CalendarChanges> syncCalendars() async {
+    if (_calendarBusy) return (pushed: 0, pulled: 0);
+    _calendarBusy = true;
+    try {
+      final r = await calendars.sync(ws);
+      calendarError = null;
+      return r;
+    } catch (e) {
+      calendarError = '$e';
+      rethrow;
+    } finally {
+      _calendarBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// 有权限、也选过日历时，过一会儿自动同步。应用回到前台、或者数据变了之后调用。
+  void syncCalendarsSoon() {
+    if (!autoSync || !calendars.supported || _calendarBusy || ws.calendarLinks.isEmpty) return;
+    _calendarTimer?.cancel();
+    _calendarTimer = Timer(const Duration(seconds: 3), () async {
+      try {
+        if (await calendars.granted()) await syncCalendars();
+      } catch (_) {
+        // 原因记在 calendarError，设置页里看得到。
+      }
+    });
+  }
+
   void _onChange() {
     notifyListeners();
+    syncCalendarsSoon();
     if (!syncOn || !autoSync) return;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 800), sync);
@@ -265,6 +302,7 @@ class AppModel extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     _debounce?.cancel();
+    _calendarTimer?.cancel();
     ws.removeListener(_onChange);
     learner.dispose();
     super.dispose();

@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heart_core/heart_core.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:todo_intake/app_model.dart';
-import 'package:todo_intake/main.dart';
-import 'package:todo_intake/platform/store.dart';
-import 'package:todo_intake/selftest.dart';
+import 'package:machine_heart/app_model.dart';
+import 'package:machine_heart/main.dart';
+import 'package:machine_heart/platform/store.dart';
+import 'package:machine_heart/selftest.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

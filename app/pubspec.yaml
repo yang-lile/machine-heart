@@ -1,7 +1,7 @@
-name: todo_intake
+name: machine_heart
 description: "机心：一句话录入，自动入盒的待办"
 publish_to: none
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.0
@@ -36,11 +36,13 @@ flutter:
   assets:
     - assets/selftest.json
     - assets/model/vocab.json
+    - path: assets/model/model.json
+      platforms: [android, ios, macos, windows, linux]
     # 模型只打进原生安装包。网页端不带模型：文本发给 server/，模型留在服务器上。
-    - path: assets/model/intake-v1.onnx
+    - path: assets/model/intake.onnx
       platforms: [android, ios, macos, windows, linux]
     # 在设备上重训输出头用的：出厂权重和回放样本。
-    - path: assets/model/heads-v1.bin
+    - path: assets/model/heads.bin
       platforms: [android, ios, macos, windows, linux]
     - path: assets/model/replay.json
       platforms: [android, ios, macos, windows, linux]

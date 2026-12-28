@@ -1,0 +1,41 @@
+# 机心：部署到跑 Docker + Caddy 的服务器（外部网络 caddy_net）。
+# 旁边的 .env 写 HEART_VERSION、HEART_MODEL_VERSION（deploy/release.sh 维护）和 HEART_INVITE（邀请码）。
+# 回滚：把 .env 里的版本改成旧的（docker images machine-heart、ls models 查），再 docker compose up -d。
+services:
+  machine-heart:
+    image: machine-heart:${HEART_VERSION:?在 .env 里设置 HEART_VERSION}
+    pull_policy: never
+    container_name: machine-heart
+    restart: unless-stopped
+    user: "1000:1000"
+    expose:
+      - "8080"
+    environment:
+      TZ: Asia/Shanghai
+      HEART_MODEL: /models/${HEART_MODEL_VERSION:?在 .env 里设置 HEART_MODEL_VERSION}
+      HEART_INVITE: ${HEART_INVITE:-}
+      GOMEMLIMIT: 100MiB
+    volumes:
+      - ./data:/data
+      - ./models:/models:ro
+      - ./fonts:/fonts:ro
+    networks:
+      - caddy_net
+    mem_limit: 160m
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "/heart", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+networks:
+  caddy_net:
+    external: true

@@ -88,11 +88,31 @@ def _title(text, spans):
     return _LEAD.sub("", "".join(chars)).strip(" ，,。前之") or text
 
 
+_PLACE_END = "房店馆院站厅所园场室楼"
+_PLACE_STOP = "去到在从回往来的了要和跟给把先再"
+
+
+def _whole_place(text, spans):
+    """模型有时只圈出地点的最后一个字（「健身房」的「房」），往左补成完整的词，碰到介词、标点、时间就停。"""
+    out = []
+    for a, b, t in spans:
+        if t == "LOC" and b - a == 1 and text[a] in _PLACE_END:
+            busy = {i for x, y, u in spans if u != "TITLE" and (x, y) != (a, b) for i in range(x, y)}
+            while a > 0 and b - a < 5 and "\u4e00" <= text[a - 1] <= "\u9fff" and text[a - 1] not in _PLACE_STOP and a - 1 not in busy:
+                a -= 1
+        out.append((a, b, t))
+    return out
+
+
 def _item(p, now):
-    text, lab, spans = p["text"], p["labels"], p["spans"]
+    text, lab, spans = p["text"], p["labels"], _whole_place(p["text"], p["spans"])
     first = lambda ty: next((text[a:b] for a, b, t in sorted(spans) if t == ty), None)
     intent = INTENTS[lab["intent"]]
     time_text = first("TIME")
+    if time_text:  # 年份常被漏在片段外面，紧挨着的就并进来
+        at = min(a for a, b, t in spans if t == "TIME")
+        m = re.search(r"(?:20\d\d|明|来|后)年$", text[:at])
+        time_text = (m.group() if m else "") + time_text
     due = parse_time(time_text, now) if time_text else None
     item = dict(原话=text, 意图=intent, 标题=_title(text, spans))
     used = ["intent"]

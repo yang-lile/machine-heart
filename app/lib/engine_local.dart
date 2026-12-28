@@ -9,16 +9,18 @@ import 'package:onnx_runtime_dart/onnx_runtime_dart.dart';
 
 import 'engine.dart';
 
-const _modelAsset = 'assets/model/intake-v1.onnx';
+const _infoAsset = 'assets/model/model.json';
+const _modelAsset = 'assets/model/intake.onnx';
 const _vocabAsset = 'assets/model/vocab.json';
-const _headsAsset = 'assets/model/heads-v1.bin';
+const _headsAsset = 'assets/model/heads.bin';
 const _replayAsset = 'assets/model/replay.json';
 
 /// 在本机跑模型。用纯 Dart 的 ONNX 运行时，不带原生库；推理放在后台 isolate 里，不占界面线程。
 Future<IntakeEngine> createEngine() async {
   final vocabJson = await rootBundle.loadString(_vocabAsset);
   final model = await rootBundle.load(_modelAsset);
-  final engine = _LocalEngine();
+  final info = jsonDecode(await rootBundle.loadString(_infoAsset)) as Map<String, dynamic>;
+  final engine = _LocalEngine(info['version'] as String);
   await engine._start(model.buffer.asUint8List(model.offsetInBytes, model.lengthInBytes), vocabJson);
   return engine;
 }
@@ -27,6 +29,10 @@ Future<IntakeEngine> createEngine() async {
 typedef _Job = Future<Object?> Function(Analyzer analyzer);
 
 class _LocalEngine implements IntakeEngine {
+  _LocalEngine(this.modelVersion);
+  @override
+  final String modelVersion;
+
   final _fromWorker = ReceivePort();
   final _pending = <int, Completer<Object?>>{};
   late final SendPort _toWorker;

@@ -6,6 +6,8 @@ import '../learning.dart';
 import '../selftest.dart';
 import 'account_form.dart';
 import 'common.dart';
+import '../platform/device_calendar.dart';
+import '../platform/files.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -85,7 +87,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _chooseCalendar(Space space) async {
     final model = Scope.read(context);
     if (_calendars == null) await _loadCalendars();
-    final calendars = _calendars;
+    final calendars = _calendars, link = model.ws.calendarLinks[space.id];
     if (calendars == null || !mounted) return;
     final picked = await showDialog<String>(
       context: context,
@@ -95,17 +97,26 @@ class _SettingsPageState extends State<SettingsPage> {
           for (final c in calendars)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, c.id),
-              child: Row(children: [Icon(space.calendar == c.id ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 20), const SizedBox(width: 12), Expanded(child: Text(c.name))]),
+              child: Row(children: [Icon(link?.calendar == c.id ? Icons.radio_button_checked : Icons.radio_button_unchecked, size: 20), const SizedBox(width: 12), Expanded(child: Text(c.name))]),
             ),
-          SimpleDialogOption(key: const Key('calendar-new'), onPressed: () => Navigator.pop(context, '+'), child: const Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('新建一个本机日历')])),
-          if (space.calendar != null) SimpleDialogOption(onPressed: () => Navigator.pop(context, '-'), child: const Row(children: [Icon(Icons.block, size: 20), SizedBox(width: 12), Text('不写入系统日历')])),
+          SimpleDialogOption(key: const Key('calendar-new'), onPressed: () => Navigator.pop(context, '+'), child: const Row(children: [Icon(Icons.add, size: 20), SizedBox(width: 12), Text('新建一个日历')])),
+          if (link != null) SimpleDialogOption(onPressed: () => Navigator.pop(context, '-'), child: const Row(children: [Icon(Icons.block, size: 20), SizedBox(width: 12), Text('不写入系统日历')])),
         ],
       ),
     );
     if (picked == null) return;
     try {
-      final id = picked == '+' ? await model.calendars.create('机心 · ${space.name}') : (picked == '-' ? null : picked);
-      model.ws.set('space', space.id, {'calendar': id});
+      if (picked == '-') {
+        model.ws.linkCalendar(space.id, null);
+      } else if (picked == '+') {
+        model.ws.linkCalendar(space.id, (calendar: await model.calendars.create('机心 · ${space.name}'), adopt: true));
+      } else {
+        // 原有的日历里可能有几百条日程，要不要收进来得问一声。
+        final adopt = mounted && await confirm(context, title: '把这个日历里的日程也收进来？', body: '选「收进来」，里面原有的、以后在那里新建的日程，都会出现在机心的「${space.name}」里。选「取消」就只把机心的日程写过去，并跟踪写过去的这些。', action: '收进来');
+        model.ws.linkCalendar(space.id, (calendar: picked, adopt: adopt));
+      }
+      if (mounted) setState(() {});
+      model.syncCalendarsSoon();
       if (picked == '+') await _loadCalendars();
     } catch (e) {
       if (mounted) toast(context, '$e');
@@ -159,6 +170,13 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
         ],
+        if (model.signedIn) ...[
+          heading('在日历应用里使用'),
+          Text('iPhone、iPad 和 Mac 自带的日历能直接连机心，两边随时互通：在系统「设置 → 日历 → 账户 → 添加账户 → 其他 → CalDAV」里填下面这些。Android 用 DAVx⁵ 连，小米日历、Google 日历就都能看到。', style: TextStyle(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          SelectableText('服务器　${Uri.tryParse(model.serverUrl)?.authority ?? model.serverUrl}\n用户名　${model.account}\n密码　　机心的登录密码', key: const Key('caldav-info')),
+          if (ws.calendarLinks.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('这台手机上已经让机心直接写系统日历了。再加 CalDAV 账户，同一件事会出现两份，二选一就好。', style: TextStyle(color: scheme.error))),
+        ],
         heading('空间'),
         Text('这件事是以什么身份做的。上面的筛选、日历的去向都按它分。', style: TextStyle(color: scheme.onSurfaceVariant)),
         const SizedBox(height: 4),
@@ -170,7 +188,7 @@ class _SettingsPageState extends State<SettingsPage> {
             title: Text(s.name),
             subtitle: !model.calendars.supported
                 ? null
-                : Text(s.calendar == null ? '不写入系统日历' : '系统日历：${_calendars?.where((c) => c.id == s.calendar).firstOrNull?.name ?? '已选择'}'),
+                : Text(ws.calendarLinks[s.id] == null ? '不同步系统日历' : '系统日历：${_calendars?.where((c) => c.id == ws.calendarLinks[s.id]!.calendar).firstOrNull?.name ?? '已选择'}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -223,7 +241,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const _LearningPanel(),
         heading('模型'),
         Text(
-          model.engine == null ? (model.engineError == null ? '加载中…' : '没能加载：${model.engineError}') : '${model.engine!.label}。拆句子、分盒子、认时间和人的是一个 880 万参数的小模型。',
+          model.engine == null ? (model.engineError == null ? '加载中…' : '没能加载：${model.engineError}') : '${model.engine!.label}，模型 ${model.engine!.modelVersion}。拆句子、分盒子、认时间和人的是一个 880 万参数的小模型。',
           style: TextStyle(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
@@ -297,6 +315,20 @@ class _LearningPanel extends StatelessWidget {
           spacing: 8,
           children: [
             if (l.canTrain) FilledButton.tonal(key: const Key('learn-train'), onPressed: l.progress != null || l.known < Learner.firstTraining ? null : l.train, child: const Text('现在重训')),
+            OutlinedButton(
+              key: const Key('learn-export'),
+              onPressed: l.known == 0
+                  ? null
+                  : () async {
+                      try {
+                        final where = await saveText(l.exportLessons(), name: 'machine-heart-lessons.jsonl', mimeType: 'application/x-ndjson');
+                        if (where != null && context.mounted) toast(context, where);
+                      } catch (e) {
+                        if (context.mounted) toast(context, '导出失败：$e');
+                      }
+                    },
+              child: const Text('导出'),
+            ),
             OutlinedButton(
               key: const Key('learn-forget'),
               onPressed: l.known == 0 || l.progress != null

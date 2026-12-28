@@ -1,5 +1,5 @@
 name: heart_sqlite
-description: 机心的 SQLite 存储：设备上的格子库，和服务端的同步库。应用（原生平台）和服务端共用。
+description: 机心的 SQLite 存储：设备上的格子库，应用的原生平台用。
 version: 0.1.0
 publish_to: none
 
@@ -7,7 +7,6 @@ environment:
   sdk: ^3.10.0
 
 dependencies:
-  crypto: ^3.0.8
   heart_core:
     path: ../heart_core
   sqlite3: ^3.9.4

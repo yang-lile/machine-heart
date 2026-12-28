@@ -32,7 +32,7 @@ import 'package:intake_core/intake_core.dart';
 import 'engine.dart';
 
 // 文件名带版本号：插件会把模型解到缓存目录并按文件名复用，换模型时改名才会重新解。
-const _modelAsset = 'assets/model/intake-v1.onnx';
+const _modelAsset = 'assets/model/intake.onnx';
 const _vocabAsset = 'assets/model/vocab.json';
 
 Future<IntakeEngine> createEngine() async {

@@ -14,6 +14,7 @@ Future<IntakeEngine> createEngine() async {
   final engine = _RemoteEngine(base);
   final health = await http.get(base.resolve('/api/health')).timeout(const Duration(seconds: 10));
   if (health.statusCode != 200) throw Exception('服务器没有响应（${health.statusCode}）');
+  engine.modelVersion = (jsonDecode(utf8.decode(health.bodyBytes)) as Map)['model'] as String? ?? '未知';
   return engine;
 }
 
@@ -22,6 +23,8 @@ String _two(int n) => n.toString().padLeft(2, '0');
 class _RemoteEngine implements IntakeEngine {
   _RemoteEngine(this._base);
   final Uri _base;
+  @override
+  String modelVersion = '未知';
 
   @override
   String get label => '服务器运行';

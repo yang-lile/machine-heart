@@ -1,3 +1,6 @@
+import 'recur.dart';
+import 'when.dart';
+
 /// 盒子。收集箱是还没想清楚的东西，其余按 GTD 的分法。
 abstract final class Bucket {
   static const inbox = 'inbox', next = 'next', waiting = 'waiting', calendar = 'calendar';
@@ -60,6 +63,26 @@ class Task extends Record {
   String? get start => str('start');
   String? get end => str('end');
 
+  /// 重复规则，RRULE 的写法。[start] 是第一次的时间。
+  String? get rrule => str('rrule');
+
+  /// 重复的事做到哪一次了：那一次的开始时间。
+  String? get doneThrough => str('doneThrough');
+  Set<String> get skipped => {...?str('exdate')?.split(',')};
+
+  /// 重复的事换成接下来要做的那一次：今天起、还没做过的第一次。不重复的原样返回；全部做完或过完了返回 null。
+  Task? next(DateTime now) {
+    final rule = Recurrence.parse(rrule), from = start;
+    if (rule == null || from == null) return this;
+    final today = When.date(now), length = end == null ? null : When.parse(end!)!.difference(When.parse(from)!);
+    for (final when in rule.from(from, except: skipped)) {
+      if (When.dayOf(when).compareTo(today) < 0 || (doneThrough != null && when.compareTo(doneThrough!) <= 0)) continue;
+      final last = length == null ? null : When.parse(when)!.add(length);
+      return Task(id, {...fields, 'start': when, if (last != null) 'end': When.hasTime(from) ? When.dateTime(last) : When.date(last)});
+    }
+    return null;
+  }
+
   String? get waitingFor => str('waitingFor');
 
   /// 等别人的事，打算什么时候去确认。
@@ -102,9 +125,6 @@ class Space extends Record {
   /// 调色板里的第几个颜色。
   int get color => (fields['color'] as num?)?.toInt() ?? 0;
   int get order => (fields['order'] as num?)?.toInt() ?? 0;
-
-  /// 这个空间的日程写进手机上哪个系统日历。每台设备的日历编号不同，但同一账号下通常一致，所以也同步。
-  String? get calendar => str('calendar');
 }
 
 abstract final class Spaces {

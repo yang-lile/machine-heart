@@ -1,4 +1,4 @@
-package dev.todointake.todo_intake
+package top.eplab.machine_heart
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,6 +1,6 @@
 """把模型圈出来的时间片段换算成具体时间（规则，不用模型）。
 
-parse_time("明天下午三点", now) → "2026-12-25T15:00"；只有日期就返回 "YYYY-MM-DD"；说不清的（下个月、明年、睡前）返回 None。
+parse_time("明天下午三点", now) → "2026-12-25T15:00"；只有日期就返回 "YYYY-MM-DD"；说不清的（下个月、只说「明年」、睡前）返回 None。
 """
 import calendar
 import re
@@ -27,8 +27,37 @@ def num(s):
     return n
 
 
+def _year_date(y, s):
+    """已经知道是哪一年：几月几号、几月初 / 底、年初 / 底。只说了年份返回 None。"""
+    m = re.search(NUM + r"\s*[月./]\s*" + NUM + r"[号日]?", s)
+    if m:
+        return _safe(y, num(m.group(1)), num(m.group(2)))
+    m = re.search(NUM + r"\s*月(份?底)?", s)
+    if m:
+        mo = num(m.group(1))
+        if not 1 <= mo <= 12:
+            return None
+        return _safe(y, mo, calendar.monthrange(y, mo)[1] if m.group(2) else 1)
+    if "底" in s:
+        return _safe(y, 12, 31)
+    if "初" in s or "元旦" in s:
+        return _safe(y, 1, 1)
+    return None
+
+
 def _date(s, now):
     today = now.date()
+    m = re.search(r"明年|来年|后年|(20\d\d)年", s)
+    if m:
+        y = int(m.group(1)) if m.group(1) else today.year + (2 if m.group() == "后年" else 1)
+        return _year_date(y, s[:m.start()] + s[m.end():])
+    m = re.search(NUM + r"\s*月份?(初|底)", s)
+    if m and 1 <= num(m.group(1)) <= 12:
+        mo = num(m.group(1))
+        for y in (today.year, today.year + 1):
+            d = _safe(y, mo, 1 if m.group(2) == "初" else calendar.monthrange(y, mo)[1])
+            if d >= today:
+                return d
     m = re.search(NUM + r"\s*[月./]\s*" + NUM + r"[号日]?", s)
     if m:
         mo, d = num(m.group(1)), num(m.group(2))

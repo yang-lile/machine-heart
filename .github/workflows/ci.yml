@@ -19,7 +19,11 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
-      - name: 核心包：和 Python 版对拍
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: 核心包：真跑模型，和 Python 版对拍
         working-directory: packages/intake_core
         run: dart pub get && dart analyze --fatal-infos && dart test
       - name: 数据核心：模型、同步、iCalendar
@@ -28,9 +32,9 @@ jobs:
       - name: SQLite 落地
         working-directory: packages/heart_sqlite
         run: dart pub get && dart analyze --fatal-infos && dart test
-      - name: 服务端：纯 Dart 运行时跑模型
+      - name: 服务端：Go 版跑模型，和 Python 版对拍；账号、同步、CalDAV
         working-directory: server
-        run: dart pub get && dart analyze --fatal-infos && dart test
+        run: test -z "$(gofmt -l .)" && go vet ./... && go test ./...
       - name: 应用：静态检查和组件测试
         working-directory: app
         run: flutter pub get && flutter analyze && flutter test
@@ -44,6 +48,10 @@ jobs:
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
       - working-directory: app
         run: flutter build web --release --no-web-resources-cdn
       - name: 网页产物里不能有模型
@@ -54,8 +62,7 @@ jobs:
       - name: 起服务，从接口走一遍
         working-directory: server
         run: |
-          dart pub get
-          dart run bin/server.dart --port 8080 &
+          go build -o heart . && ./heart &
           for i in $(seq 1 60); do curl -sf http://localhost:8080/api/health && break; sleep 1; done
           curl -sf http://localhost:8080/ | grep -q flutter_bootstrap
           curl -sf -X POST http://localhost:8080/api/analyze -H 'content-type: application/json' \
@@ -68,6 +75,8 @@ jobs:
           curl -sf -X POST http://localhost:8080/api/sync -H "authorization: Bearer $TOKEN" \
             -d '{"since":0,"cells":[{"k":"task","i":"ci1","f":"title","v":"写周报","s":"1800000000000:0000:ci"},{"k":"task","i":"ci1","f":"start","v":"2026-12-25T15:00","s":"1800000000000:0001:ci"},{"k":"task","i":"ci1","f":"end","v":"2026-12-25T16:00","s":"1800000000000:0002:ci"}]}' | grep -q cursor
           curl -sf "http://localhost:8080/api/calendar.ics?key=$FEED" | tee /dev/stderr | grep -q 'SUMMARY:写周报'
+          curl -sf -u 'ci:correct horse' -X PROPFIND -H 'Depth: 1' http://localhost:8080/dav/cal/ | grep -q '<d:displayname>公司</d:displayname>'
+          curl -sf -u 'ci:correct horse' http://localhost:8080/dav/cal/personal/ci1.ics | grep -q 'DTSTART:20261225T150000'
 
   linux:
     name: Linux（本机跑模型）

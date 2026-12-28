@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'models.dart';
+import 'recur.dart';
 import 'when.dart';
 import 'workspace.dart';
 
@@ -78,7 +79,12 @@ String exportIcs(Workspace ws, {String? space, String calendarName = '机心'}) 
 
   for (final t in ws.agenda(space: space)) {
     if (t.start != null) {
-      event(t, t.uid, t.title, _times(t.start!, t.end));
+      final raw = ws.task(t.id)!; // 重复的事导出原来那条和规则，不是接下来的某一次
+      event(t, t.uid, t.title, [
+        ..._times(raw.start!, raw.end),
+        if (raw.rrule != null) 'RRULE:${raw.rrule}',
+        for (final x in raw.skipped) When.hasTime(x) ? 'EXDATE:${_compact(x)}' : 'EXDATE;VALUE=DATE:${_compact(x)}',
+      ]);
     } else if (t.due != null) {
       event(t, '${t.uid}$_dueSuffix', '截止：${t.title}', _times(t.due!, null));
     }
@@ -91,22 +97,71 @@ String exportIcs(Workspace ws, {String? space, String calendarName = '机心'}) 
 class IcsImport {
   int added = 0, updated = 0;
 
-  /// 重复事件只导入了第一次，这是它们的标题。
-  final recurring = <String>[];
 
   /// 没有开始时间或看不懂的事件数。
   int skipped = 0;
 }
 
 // DTSTART 的三种写法：整天 `20261225`、浮动 `20261225T150000`、世界时 `20261225T070000Z`。
-// 带 TZID 的按浮动时间处理：没有时区数据库，这里假定事件的时区就是本机时区。
-String? _when(String value, Map<String, String> params) {
+// 带 TZID 的按文件里自带的时区定义换算；没有定义的，假定就是本机时区。
+String? _when(String value, Map<String, String> params, Map<String, _Zone> zones) {
   final m = RegExp(r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$').firstMatch(value.trim());
   if (m == null) return null;
   final y = int.parse(m[1]!), mo = int.parse(m[2]!), d = int.parse(m[3]!);
   if (m[4] == null || params['VALUE'] == 'DATE') return When.date(DateTime(y, mo, d));
   final h = int.parse(m[4]!), mi = int.parse(m[5]!);
-  return When.dateTime(m[7] != null ? DateTime.utc(y, mo, d, h, mi).toLocal() : DateTime(y, mo, d, h, mi));
+  final zone = zones[params['TZID']?.replaceAll('"', '')];
+  if (m[7] == null && zone == null) return When.dateTime(DateTime(y, mo, d, h, mi));
+  final offset = m[7] != null ? Duration.zero : zone!.offsetAt(When.dateTime(DateTime(y, mo, d, h, mi)));
+  return When.dateTime(DateTime.utc(y, mo, d, h, mi).subtract(offset).toLocal());
+}
+
+/// 一个时区在 .ics 里的定义：若干段偏移，各从什么时候开始、每年怎么重复（夏令时）。
+class _Zone {
+  final parts = <({Duration offset, String start, String? rule})>[];
+
+  Duration offsetAt(String local) {
+    var best = parts.first;
+    var since = '';
+    for (final p in parts) {
+      if (p.start.compareTo(local) > 0) continue;
+      var onset = p.start;
+      final rule = Recurrence.parse(p.rule);
+      if (rule != null) onset = rule.from(p.start).takeWhile((x) => x.compareTo(local) <= 0).lastOrNull ?? p.start;
+      if (onset.compareTo(since) > 0) (best, since) = (p, onset);
+    }
+    return best.offset;
+  }
+}
+
+Map<String, _Zone> _zones(List<String> lines) {
+  final out = <String, _Zone>{};
+  _Zone? zone;
+  final part = <String, String>{};
+  for (final line in lines) {
+    final at = _valueColon(line);
+    if (at < 0) continue;
+    final name = line.substring(0, at).split(';').first.toUpperCase(), value = line.substring(at + 1).trim();
+    if (name == 'BEGIN') {
+      if (value.toUpperCase() == 'VTIMEZONE') zone = _Zone();
+      part.clear();
+    } else if (zone == null) {
+      continue;
+    } else if (name == 'TZID') {
+      out[value] = zone;
+    } else if (name == 'END' && value.toUpperCase() == 'VTIMEZONE') {
+      zone = null;
+    } else if (name == 'END') {
+      final o = RegExp(r'^([+-])(\d{2})(\d{2})').firstMatch(part['TZOFFSETTO'] ?? ''), start = _when(part['DTSTART'] ?? '', const {}, const {});
+      if (o != null && start != null) {
+        final d = Duration(hours: int.parse(o[2]!), minutes: int.parse(o[3]!));
+        zone.parts.add((offset: o[1] == '-' ? -d : d, start: start, rule: part['RRULE']));
+      }
+    } else {
+      part[name] = value;
+    }
+  }
+  return out..removeWhere((_, z) => z.parts.isEmpty);
 }
 
 // 外来事件的任务编号由它的 UID 算出来：两台设备各自导入同一份文件，得到的是同一条任务。
@@ -131,6 +186,7 @@ IcsImport importIcs(Workspace ws, String text, {String? space}) {
       lines.add(line);
     }
   }
+  final zones = _zones(lines);
   final byUid = {for (final t in ws.tasks) t.uid: t};
   Map<String, (String, Map<String, String>)>? event;
   var nested = 0;
@@ -151,7 +207,7 @@ IcsImport importIcs(Workspace ws, String text, {String? space}) {
       continue;
     }
     if (upper == 'END:VEVENT') {
-      _importEvent(ws, event, byUid, result, space);
+      _importEvent(ws, event, byUid, result, space, zones);
       event = null;
       continue;
     }
@@ -164,7 +220,12 @@ IcsImport importIcs(Workspace ws, String text, {String? space}) {
       final eq = p.indexOf('=');
       if (eq > 0) params[p.substring(0, eq).toUpperCase()] = p.substring(eq + 1);
     }
-    event.putIfAbsent(head.first.toUpperCase(), () => (line.substring(colon + 1), params));
+    final name = head.first.toUpperCase();
+    if (name == 'EXDATE' && event[name] != null) {
+      event[name] = ('${event[name]!.$1},${line.substring(colon + 1)}', params);
+    } else {
+      event.putIfAbsent(name, () => (line.substring(colon + 1), params));
+    }
   }
   return result;
 }
@@ -179,14 +240,16 @@ int _valueColon(String line) {
   return -1;
 }
 
-void _importEvent(Workspace ws, Map<String, (String, Map<String, String>)> e, Map<String, Task> byUid, IcsImport result, String? space) {
+void _importEvent(Workspace ws, Map<String, (String, Map<String, String>)> e, Map<String, Task> byUid, IcsImport result, String? space, Map<String, _Zone> zones) {
+  // 重复事件里单独改过的某一次：我们只记整个系列。
+  if (e.containsKey('RECURRENCE-ID')) return;
   final startProp = e['DTSTART'];
-  final start = startProp == null ? null : _when(startProp.$1, startProp.$2);
+  final start = startProp == null ? null : _when(startProp.$1, startProp.$2, zones);
   if (start == null) {
     result.skipped++;
     return;
   }
-  String? end = e['DTEND'] == null ? null : _when(e['DTEND']!.$1, e['DTEND']!.$2);
+  String? end = e['DTEND'] == null ? null : _when(e['DTEND']!.$1, e['DTEND']!.$2, zones);
   if (end != null && !When.hasTime(start)) {
     // 整天事件的结束日期是「后一天」，换回最后一天；只有一天的就不存结束。
     final last = When.parse(end)!.subtract(const Duration(days: 1));
@@ -195,7 +258,6 @@ void _importEvent(Workspace ws, Map<String, (String, Map<String, String>)> e, Ma
   final uid = e['UID']?.$1.trim() ?? '';
   var title = _unescape(e['SUMMARY']?.$1 ?? '').trim();
   if (title.isEmpty) title = '（没有标题）';
-  if (e.containsKey('RRULE')) result.recurring.add(title);
 
   // 自己导出的「截止：…」再导回来，改的是那条任务的截止时间。
   if (uid.endsWith(_dueSuffix) && byUid[uid.substring(0, uid.length - _dueSuffix.length)] != null) {
@@ -210,6 +272,8 @@ void _importEvent(Workspace ws, Map<String, (String, Map<String, String>)> e, Ma
     'title': title,
     'start': start,
     'end': end,
+    'rrule': e['RRULE']?.$1.trim(),
+    'exdate': e['EXDATE'] == null ? null : [for (final x in e['EXDATE']!.$1.split(',')) ?_when(x, e['EXDATE']!.$2, zones)].join(','),
     'location': e['LOCATION'] == null ? null : _unescape(e['LOCATION']!.$1).trim(),
   };
   final known = byUid[uid];

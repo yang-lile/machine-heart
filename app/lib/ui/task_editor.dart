@@ -33,6 +33,7 @@ void _learn(Workspace ws, Map<String, Object?> before, Map<String, Object?> afte
 /// 编辑一条已有的任务并落库。
 Future<void> editTask(BuildContext context, Task task) async {
   final ws = Scope.read(context).ws;
+  task = ws.task(task.id) ?? task; // 重复的事在日程里显示的是某一次，要改的是原来那条
   final result = await editFields(context, task.fields, heading: '任务', existing: true);
   switch (result) {
     case Saved(:final fields):
@@ -82,6 +83,7 @@ class _EditorState extends State<_Editor> {
     _f.addAll({'title': _title.text.trim(), 'waitingFor': text(_waiting), 'location': text(_location), 'notes': text(_notes)});
     // 有了时间块还留在收集箱或下一步，就是该进日程了；反过来从日程里拿掉时间块，回到下一步。
     if (_f['start'] != null && (_f['bucket'] == Bucket.inbox || _f['bucket'] == Bucket.next)) _f['bucket'] = Bucket.calendar;
+    if (_f['start'] == null) _f['rrule'] = null;
     if (_f['start'] == null && _f['bucket'] == Bucket.calendar && widget.fields['start'] != null) _f['bucket'] = Bucket.next;
     Navigator.pop(context, Saved(_f));
   }
@@ -204,6 +206,24 @@ class _EditorState extends State<_Editor> {
             ),
             _label('时间'),
             _whenRow(WhenKind.block, Icons.event_outlined, 'start', 'end'),
+            if (_s('start') != null)
+              ListTile(
+                key: const Key('edit-repeat'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: Icon(Icons.repeat, color: _s('rrule') == null ? theme.colorScheme.outline : theme.colorScheme.primary),
+                title: const Text('重复'),
+                trailing: DropdownButton<String?>(
+                  value: _s('rrule'),
+                  underline: const SizedBox.shrink(),
+                  onChanged: (rule) => setState(() => _f['rrule'] = rule),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('不重复')),
+                    for (final e in commonRules.entries) DropdownMenuItem(value: e.value, child: Text(e.key)),
+                    if (_s('rrule') case final r? when !commonRules.containsValue(r)) DropdownMenuItem(value: r, child: Text(Recurrence.parse(r)?.label ?? '自定义')),
+                  ],
+                ),
+              ),
             _whenRow(WhenKind.due, Icons.flag_outlined, 'due'),
             _whenRow(WhenKind.plan, Icons.today_outlined, 'plan'),
             if (bucket == Bucket.waiting || _s('waitingFor') != null) ...[

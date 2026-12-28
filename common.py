@@ -53,7 +53,7 @@ def encode(tok, row, max_len=MAX_LEN):
         input_ids=enc["input_ids"],
         cls=[-100 if lab.get(h) is None else int(lab[h]) for h in HEAD_NAMES],
         title=[-100] * len(off) if row.get("no_spans") or row.get("has_title") is False else _bio(off, row["spans"], ["TITLE"]),
-        ent=[-100] * len(off) if row.get("no_spans") else _bio(off, row["spans"], ENT_TYPES),
+        ent=[-100] * len(off) if row.get("no_spans") or row.get("no_ent") else _bio(off, row["spans"], ENT_TYPES),
         seg=seg,
     )
 

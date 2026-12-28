@@ -264,7 +264,7 @@ void main() {
       final ws = _ws('a');
       final r = importIcs(ws, ics, space: Spaces.work);
       expect((r.added, r.updated, r.skipped), (3, 0, 1));
-      expect(r.recurring, ['周会']);
+      expect(ws.tasks.firstWhere((t) => t.title == '周会').rrule, startsWith('FREQ='));
       final review = ws.tasks.firstWhere((t) => t.title.startsWith('季度'));
       expect(review.title, '季度复盘, 带上数据');
       expect((review.start, review.end, review.location, review.notes), ('2026-12-29T14:00', '2026-12-29T15:00', '线上', '会议说明'));

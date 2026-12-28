@@ -1,6 +1,6 @@
 {
-    "name": "todo_intake",
-    "short_name": "todo_intake",
+    "name": "机心",
+    "short_name": "机心",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

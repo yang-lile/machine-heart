@@ -1,0 +1,8 @@
+
+# 机心：一句话录入的待办（Go，网页 + 同步 + CalDAV）
+__DOMAIN__ {
+	encode gzip
+	reverse_proxy machine-heart:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

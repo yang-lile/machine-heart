@@ -14,6 +14,7 @@ List<Widget> fieldTags(BuildContext context, Map<String, Object?> f, {bool showS
   return [
     if (showBucket) Tag(Bucket.labels[s('bucket')] ?? '收集箱', icon: bucketIcons[s('bucket') ?? Bucket.inbox]),
     if (s('start') != null) Tag(When.span(s('start')!, s('end'), now), icon: Icons.event_outlined, color: late(s('end') ?? s('start')!) ? scheme.error : scheme.primary),
+    if (Recurrence.parse(s('rrule')) case final r?) Tag(r.label, icon: Icons.repeat),
     if (s('due') != null) Tag('截止 ${When.human(s('due')!, now)}', icon: Icons.flag_outlined, color: late(s('due')!) ? scheme.error : null),
     if (s('plan') != null) Tag('计划 ${When.human(s('plan')!, now)}', icon: Icons.today_outlined),
     if (s('waitingFor') != null) Tag('等 ${s('waitingFor')}${s('followUp') == null ? '' : '，${When.human(s('followUp')!, now)}问'}', icon: Icons.hourglass_empty),

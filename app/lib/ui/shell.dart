@@ -27,6 +27,28 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  late final _lifecycle = AppLifecycleListener(onResume: _catchUp);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle; // 开始监听
+    WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _catchUp() : null);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  // 刚打开、或者从别的应用切回来：可能在系统日历或别的设备上改过东西。
+  void _catchUp() {
+    final model = Scope.read(context);
+    if (model.syncOn && model.autoSync) model.sync();
+    model.syncCalendarsSoon();
+  }
+
   var _index = 0;
 
   @override

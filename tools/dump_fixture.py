@@ -43,7 +43,8 @@ hand = [r["text"] for r in load_hand("data/test_hand.txt")]
 multi = [r["text"] for r in load_hand("data/llm/multi.txt")][:40]
 blind = [r["text"] for r in load_hand("data/llm/blind_test.txt")][:40]
 edge = ["Review一下PR #123，then deploy到staging", "🎉 周五晚上7:30团建，地点待定", "半小时后叫我", "3月5号交报告 ASAP", "ＡＢＣ全角ｔｅｓｔ　空格",
-        "mark https://example.com/post/1 这篇讲缓存的", "下个月3号去体检", "大后天晚上八点一刻看电影", "月底前把报销交了", "两周后复诊"]
+        "mark https://example.com/post/1 这篇讲缓存的", "下个月3号去体检", "大后天晚上八点一刻看电影", "月底前把报销交了", "两周后复诊",
+        "明年3月5号护照到期", "明年三月去体检", "明年年底前还清车贷", "3月底交房租", "后年初搬家", "明年想学潜水", "下班去健身房练背", "2028年1月2号续签", "11月初回趟老家"]
 texts = list(dict.fromkeys(list(EXAMPLES) + hand + multi + blind + edge))
 with torch.no_grad():
     rows = [dict(text=t, items=analyze(t, model, tok, dev, now)) for t in texts]
@@ -52,5 +53,5 @@ Path("packages/intake_core/test/fixture.json").write_text(json.dumps(dict(now=st
 Path("app/assets/selftest.json").write_text(json.dumps(dict(now=stamp, rows=rows), ensure_ascii=False, separators=(",", ":")))
 vocab = json.load(open(f"{run}/tokenizer.json"))["model"]["vocab"]
 Path("app/assets/model/vocab.json").write_text(json.dumps(sorted(vocab, key=vocab.get), ensure_ascii=False, separators=(",", ":")))
-shutil.copy(f"{run}/model.onnx", "app/assets/model/intake-v1.onnx")
+shutil.copy(f"{run}/model.onnx", "app/assets/model/intake.onnx")
 print(len(rows), "句，", len(Recorder.calls), "次前向")
